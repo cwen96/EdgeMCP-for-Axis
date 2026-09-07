@@ -357,6 +357,23 @@ See [SECURITY.md](SECURITY.md) for the full model. In short:
 - **Direct port off by default** — enabling it auto-generates a bearer token.
 - **Full audit trail** — every call and every guardrail refusal in the Live Log + AXIS system log.
 
+### What the client actually sees
+
+Three things follow from the access level, and they are visible from the client side:
+
+- **`tools/list` is filtered.** The server does not advertise what it would refuse. At *Operate*
+  that is 232 of 269 tools; at *Read-only*, 154. This is why `reboot_camera` simply is not in the
+  list on a default install — the tool exists, the camera declines to offer it.
+  - Side effect worth knowing: a client holding a list from before you lowered the level gets
+    `-32602 Tool not found` rather than the guardrail's "disabled by the camera operator"
+    explanation. Still refused, less informative.
+- **Every tool carries annotations** — `readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint` — derived from the same classification the guardrails enforce, so a tool cannot
+  advertise itself as read-only while being treated as a write. Clients use these to decide when
+  to ask you before calling. 154 are read-only; 19 are destructive.
+- **Rate limits are per caller**, keyed by listener and credential — an agent looping on the
+  direct LAN port cannot exhaust the budget for your own client on the authenticated proxy.
+
 ### Access-level map
 
 Every tool is classified in `src/guardrails.ts` (explicit operate/full sets + a
@@ -365,23 +382,43 @@ includes everything below it.
 
 | Level | Tools | What's included |
 |---|---|---|
-| **Read-only** | 138 | Pure inspection — nothing changes on the camera. Device info & health, snapshots, view areas, param reads, PTZ position/status/limits, event topics, analytics reads (AOA, people counter, queue, demographics, LPV), audio/imaging/zipstream status, stream URLs & profile lists, recordings list, audit/system/access logs, MQTT/pairing/storage status, CamStreamer/CamSwitcher/CamOverlay listings |
-| **Operate** (default) | +76 | Day-to-day control. PTZ moves & presets, guard/recorded tours, autotracking, orientation aid, focus/zoom, image tuning (day-night, stabilizer, rotation, rate control, dewarp), view-area geometry, native & CamOverlay overlays, audio operation & media clips, relay outputs, start/stop recordings, stream & profile control, zipstream tuning, event schedules, `find_my_device`, CamStreamer/CamSwitcher control |
-| **Full** | +38 | Persistent configuration & maintenance. `reboot_camera`, `factory_default` (both also need `confirm: true`), `set_param`, `control_app`, config import (`dcparam_import`), device/capture mode, feature flags, regional/NTP/mDNS/geolocation settings, MQTT client & wiring, signed video, analytics MQTT publishers & data transforms, network/camera pairing, recording groups & remote storage topology, persistent-log administration |
+| **Read-only** | 154 | Pure inspection — nothing changes on the camera. Device info & health, snapshots, view areas, param reads, PTZ position/status/limits, event topics, analytics reads (AOA, people counter, queue, demographics, LPV), audio/imaging/zipstream status, stream URLs & profile lists, recordings list, audit/system/access logs, MQTT/pairing/storage status, CamStreamer/CamSwitcher/CamOverlay listings |
+| **Operate** (default) | +78 | Day-to-day control. PTZ moves & presets, guard/recorded tours, autotracking, orientation aid, focus/zoom, image tuning (day-night, stabilizer, rotation, rate control, dewarp), view-area geometry, native & CamOverlay overlays, audio operation & media clips, relay outputs, start/stop recordings, stream & profile control, zipstream tuning, event schedules, `find_my_device`, CamStreamer/CamSwitcher control |
+| **Full** | +37 | Persistent configuration & maintenance. `reboot_camera`, `factory_default` (both also need `confirm: true`), `set_param`, `control_app`, config import (`dcparam_import`), device/capture mode, feature flags, regional/NTP/mDNS/geolocation settings, MQTT client & wiring, signed video, analytics MQTT publishers & data transforms, network/camera pairing, recording groups & remote storage topology, persistent-log administration |
 
-Full list of Full-level tools: `reboot_camera`, `factory_default`, `set_param`, `control_app`,
-`dcparam_import`, `devicemode_set_mode`, `capturemode_set_mode`, `featureflag_set`,
-`regionalsettings_set`, `mdnssd_set_configuration`, `geolocation_set_position`,
-`ntp_set_client_configuration`, `mqtt_configure_client`, `mqtt_activate_client`,
-`mqtt_deactivate_client`, `mqtt_configure_event_publication`, `mqtt_configure_subscription`,
-`signedvideo_set`, `analyticsmqtt_add_publisher`, `analyticsmqtt_remove_publisher`,
-`datatransform_create`, `datatransform_update`, `datatransform_remove`, `netpairing_add`,
-`netpairing_remove`, `netpairing_set_capability_enabled`, `camerapairing_add`,
-`camerapairing_update`, `camerapairing_remove`, `recordinggroup_create`, `recordinggroup_delete`,
-`remotestorage_add`, `remotestorage_update`, `remotestorage_remove`, `remotestorage_set_failover`,
-`log_set_persistent_enabled`, `log_clear_persistent`, `audio_set_global_settings`.
+Full list of Full-level tools (37):
+`analyticsmqtt_add_publisher`, `analyticsmqtt_remove_publisher`, `camerapairing_add`, `camerapairing_remove`, `camerapairing_update`, `capturemode_set_mode`, `control_app`, `datatransform_create`, `datatransform_remove`, `datatransform_update`, `dcparam_import`, `devicemode_set_mode`, `factory_default`, `featureflag_set`, `geolocation_set_position`, `log_clear_persistent`, `log_set_persistent_enabled`, `mdnssd_set_configuration`, `mqtt_activate_client`, `mqtt_configure_client`, `mqtt_configure_event_publication`, `mqtt_configure_subscription`, `mqtt_deactivate_client`, `netpairing_add`, `netpairing_remove`, `netpairing_set_capability_enabled`, `ntp_set_client_configuration`, `reboot_camera`, `recordinggroup_create`, `recordinggroup_delete`, `regionalsettings_set`, `remotestorage_add`, `remotestorage_remove`, `remotestorage_set_failover`, `remotestorage_update`, `set_param`, `signedvideo_set`.
+
+> These counts and this list come from the code, not from editing this file: `npm test` prints
+> `269 tools across 34 modules (readonly 154, operate 78, full 37)` on every run. They were wrong
+> here for a while — the table said 138/+76/+38 and listed `audio_set_global_settings` as Full,
+> which it is not.
 
 ![Access level selector on the settings page](docs/img/edgemcp-access-level-settings.png)
+
+## Tests
+
+```sh
+cd app && npm test        # tsc && node --test
+```
+
+44 tests, no framework. They exist because the tool table is 269 entries wide and every one of them
+is classified by `guardrails.ts`, so the failure modes are silent rather than loud — a tool nobody
+classified is not a compile error, it just fails closed and gets refused at the default access level
+with no clue why. That is exactly how `ptzws_continuous_move` was broken.
+
+| File | Covers |
+|---|---|
+| `test/tools.test.js` | every tool is deliberately classified (no silent fail-closed); no duplicates; annotations agree with the enforced level; the destructive set; deterministic ordering; the catalog is built once; access levels nest; rate-limit budgets are per caller |
+| `test/manifest.test.js` | schema is v2 with every required field; removed fields absent; `vendorId` is 10-char hex; `vendor` is the My Axis account email (the ACAP000045 trap); `compatibleOsVersions` has min and max; manifest and `package.json` versions agree; the `/mcp` proxy entry survives; `appName` still matches the launcher |
+| `test/protocol.test.js` | spawns the real app and speaks both protocol revisions to it over HTTP — 2025 `initialize`, 2026-07-28 `server/discover` with no handshake, the cache hint, and a malformed envelope being rejected |
+| `test/security.test.js` | the direct listener's gates: a no-`Origin` client passes, a browser cross-site POST gets 403, the origin guard runs *before* the bearer compare, and a wrong token gets 401 with `WWW-Authenticate` |
+
+Every check was validated by breaking the thing it guards — reverting a classification, dropping
+`vendorId`, renaming `appName`, pointing the rate limiter back at one global bucket. A test that
+does not fail when the bug returns is not protecting anything.
+
+The suite also prints the tool counts on every run, which is where the numbers in this file come from.
 
 ## Build
 
@@ -431,8 +468,13 @@ Inspect with: `npx @modelcontextprotocol/inspector`
 
 ## Verification checklist
 
-- [ ] `.eap` installs and starts on FW 12.x without manifest errors
-- [ ] `curl -X POST http://<ip>:8000/mcp` with an `initialize` body returns server info
+- [ ] `npm test` passes (44) before building anything
+- [ ] `.eap` installs and starts on AXIS OS 12.10+ without manifest errors
+- [ ] Settings page loads at `http://<ip>/local/needle_mcp/index.html` — proves the schema-v2 `reverseProxy` survived
+- [ ] `status.cgi` reports `"vapix":{"ok":true}` after credentials are entered
+- [ ] `tools/list` returns 232 at the default Operate level, and `reboot_camera` is NOT among them
+- [ ] `curl -X POST http://<ip>:8000/mcp` with an `initialize` body returns server info (2025 path)
+- [ ] The same endpoint answers `server/discover` with a 2026-07-28 `_meta` envelope (modern path)
 - [ ] MCP Inspector lists all tools and each returns live data
 - [ ] `take_snapshot` returns a viewable JPEG
 - [ ] `set_param` refuses non-allowlisted groups

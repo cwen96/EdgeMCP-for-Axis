@@ -70,7 +70,7 @@ The July spec made the protocol stateless the way you already run it — but it 
 
 **P2.5 Snapshot default size.**  `take_snapshot` (`imaging.ts:125`) already accepts `resolution`/`compression`, but omitting them means "camera default" — on a Q1656 that is a 4 MP JPEG, ~1.5–2 MB of base64 per look, and agents omit optional params almost always. Default to `640x360` when unspecified and say so in the description; the agent can ask for full-res when it needs to read a plate.
 
-**P2.6 Needle should consume the same tool table.**  `needle/toolBridge.ts` and `mcpServer.ts` are two registries of the same tools. Once P2.2 exists, both can read it; drift between what Needle can call and what MCP exposes goes away.
+**P2.6 Needle should consume the same tool table.** — ❌ **WITHDRAWN (2026-09-07): this recommendation was based on a misreading.**  Was:  `needle/toolBridge.ts` and `mcpServer.ts` are two registries of the same tools. Once P2.2 exists, both can read it; drift between what Needle can call and what MCP exposes goes away.
 
 ---
 
@@ -375,6 +375,20 @@ That directly opposes the other half of P2.4, which just removed 24 % of result 
 ### Not done: Node 20 → 24 (P3.1)
 
 Still worth doing — Node 20 reached end of life in April 2026, so the bundled runtime carries unpatched CVEs. Node 24 needs glibc ≥ 2.28 and kernel ≥ 4.18 on arm64, and the Dockerfile already notes AXIS OS 11/12 satisfies the glibc requirement. Blocked only on pinning an exact patch version: `nodejs.org` is blocked by the egress proxy from the review environment, and guessing a version string would fail the build at `wget`. Pick the current 24.x LTS, set `ARG NODE_VERSION`, and build — on its own, not alongside anything else.
+
+## P2.6 withdrawn — the review was wrong about it (2026-09-07)
+
+The review claimed `needle/toolBridge.ts` and `mcpServer.ts` were "two registries of the same tools" and should be merged. Reading the file properly, they are not.
+
+`toolBridge.ts` **already calls `createMcpServer()`** and talks to it over an `InMemoryTransport` linked pair. Needle's calls go through the exact same code path a remote client uses — so guardrails, access levels, rate limits and the audit log already apply to the on-camera model, for free. There is no duplicate tool table.
+
+What looked like a second registry is 14 `CompactTool` aliases, and they exist for a stated reason: Needle 2 runs a **256-token sliding window** and renders at most 5 tools into context. The MCP schemas are written for a frontier model — long descriptions, many optional arguments — and three of them would fill that window on their own. Each alias is deliberately a slim projection: short name, one-line description, the two or three arguments an operator would actually say out loud.
+
+Merging them would defeat the purpose. The two layers are different on purpose, not by accident.
+
+And the concern underneath P2.6 — that Needle rebuilds the tool table separately — was **already fixed by P2.2**: because the bridge goes through `createMcpServer()`, its in-process server now replays the cached `toolCatalog()` like any other request, instead of reconstructing 269 zod schemas.
+
+Withdrawn rather than left on the list, because acting on it later would have made the code worse.
 
 ## Suggested order
 
