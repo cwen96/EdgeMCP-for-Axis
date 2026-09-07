@@ -65,7 +65,7 @@ operator can always see exactly what an agent did.
 
 The VAPIX account this app uses is stored as plain JSON in the package's own
 writable data directory (`PERSISTENT_DATA_PATH`, i.e.
-`/usr/local/packages/needle_mcp/localdata/settings.json`), as is the direct
+`/usr/local/packages/edgemcp/localdata/settings.json`), as is the direct
 port's bearer token. They are not encrypted.
 
 The exposure is bounded by the fact that reading that file already requires
@@ -90,7 +90,7 @@ loopback is refused with 403 before the token is compared. Requests with no
 not browsers and never send one.
 
 Where the network is not trusted, prefer the reverse-proxy path
-(`/local/needle_mcp/mcp`), which the camera itself protects with admin digest
+(`/local/edgemcp/mcp`), which the camera itself protects with admin digest
 authentication over the camera's own TLS.
 
 ## Reporting a vulnerability

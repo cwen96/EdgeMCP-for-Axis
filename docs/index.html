@@ -148,8 +148,6 @@
   <div class="links">
     <a href="#features">Features</a>
     <a href="#tools">Tools</a>
-    <a href="#needle">Needle</a>
-    <a href="#console">Console</a>
     <a href="#architecture">Architecture</a>
     <a href="#security">Security</a>
     <a href="#quickstart">Quick start</a>
@@ -196,7 +194,7 @@
 </div></section>
 
 <section id="tools" style="background:var(--bg2)"><div class="wrap">
-  <div class="center"><h2>What the AI can do</h2><p class="sub">265 tools across 36 modules that return data an LLM can reason over — not raw CGI dumps.</p></div>
+  <div class="center"><h2>What the AI can do</h2><p class="sub">269 tools across 34 modules that return data an LLM can reason over — not raw CGI dumps.</p></div>
   <div class="grid g2">
     <div class="card"><h3>Device &amp; health</h3><p class="mono" style="font-size:.85rem;color:var(--muted)">get_device_info · get_device_properties · get_system_status · get_time · get_view_areas</p></div>
     <div class="card"><h3>Imaging &amp; optics</h3><p class="mono" style="font-size:.85rem;color:var(--muted)">take_snapshot · get/set_image_settings · set_zoom_focus · get_optics · autofocus</p></div>
@@ -229,45 +227,6 @@
   <figure style="margin-top:26px" class="shot">
     <img src="img/antigravity-gemini-camstreamer-streams.png" alt="Gemini in Antigravity inspects the CamStreamer streams on an AXIS camera through the on-camera MCP server" onerror="this.closest('figure').style.display='none'">
     <figcaption>Gemini in Antigravity inspects CamStreamer stream status via the <span class="mono">camstreamer_list_streams</span> tool.</figcaption>
-  </figure>
-</div></section>
-
-<section id="needle"><div class="wrap">
-  <div class="center">
-    <h2>Needle Agentic LLM — the camera decides for itself.</h2>
-    <p class="sub">MCP hands the camera to an AI somewhere else. Needle puts the AI <em>in</em> the camera: a small
-      language model running on the ARTPEC-8, turning plain language into the same guard-railed tool calls — with no
-      agent, no laptop and no internet involved.</p>
-  </div>
-  <div class="grid g3">
-    <div class="card"><h3><span class="ic mono">◆</span>On-device model</h3><p>A quantised LLM runs beside the MCP server on the camera's own CPU. Ask it something and the answer is computed on the device — the pixels, the tools and the reasoning all in the same box.</p></div>
-    <div class="card"><h3><span class="ic mono">⌁</span>Tools, not prose</h3><p>Needle never writes essays. It emits tool calls with a confidence score against the same allow-list the MCP uses, so every guardrail — access levels, rate limits, <span class="mono">confirm: true</span> — applies identically. A question it has no tool for is refused, not improvised.</p></div>
-    <div class="card"><h3><span class="ic mono">🎙</span>Speak to it</h3><p>The console transcribes your microphone in the browser with a camera-served Whisper model. Your voice never reaches Google, Apple or anyone else — the audio is turned into text in your own tab.</p></div>
-    <div class="card"><h3><span class="ic mono">🔊</span>And it answers aloud</h3><p>Answers are spoken back, either by your operating system's voice or — optionally — by Kokoro-82M served from the camera, so every operator hears the same voice regardless of what their machine has installed.</p></div>
-    <div class="card"><h3><span class="ic mono">↯</span>Acts on events</h3><p>Point it at camera event topics and it decides on its own: an analytics trigger becomes a preset move, a relay, a recording, an overlay. Dry-run mode lets you watch it decide before it is allowed to act.</p></div>
-    <div class="card"><h3><span class="ic mono">⛓</span>Genuinely offline</h3><p>Engine, speech model and voice are optional downloads the camera fetches once and then serves itself, or they are baked into an air-gap package. After that first fetch there is nothing left to phone home to.</p></div>
-  </div>
-  <p class="arch-note">Same camera, same guardrails, no agent required. <b>The intelligence runs where the pixels are — even when nothing is connected.</b></p>
-</div></section>
-
-<section id="console"><div class="wrap">
-  <div class="center"><h2>A console you'll want to demo</h2><p class="sub">The live console recognizes which AI is connected — and greets it in living ASCII.</p></div>
-  <div class="console">
-    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t mono">needle_mcp — Live Log</span></div>
-    <div class="body">
-      <pre id="ascii" class="mono"></pre>
-      <pre class="loglines mono"><span class="l"><span class="k">12:31:03</span> primary HTTP server listening on 32554</span>
-<span class="l"><span class="k">12:31:38</span> POST /mcp</span>
-<span class="l"><span class="k">12:31:38</span> <span class="m">MCP initialize</span></span>
-<span class="l"><span class="k">12:31:38</span> <span class="m">MCP tools/list</span></span>
-<span class="l"><span class="k">12:32:09</span> <span class="m">MCP tools/call → take_snapshot</span></span>
-<span class="l"><span class="k">12:32:57</span> <span class="m">MCP tools/call → camswitcher_switch_playlist</span></span>
-<span class="l"><span class="k">12:33:07</span> <span class="m">MCP tools/call → autofocus</span></span></pre>
-    </div>
-  </div>
-  <figure class="shot" style="margin-top:20px">
-    <img src="img/edgemcp-console-claude-connected.png" alt="The EdgeMCP for Axis settings console with Claude connected and a live log streaming MCP tool calls" onerror="this.closest('figure').style.display='none'">
-    <figcaption>The operator console — status, endpoints, credentials, and a real-time Live Log.</figcaption>
   </figure>
 </div></section>
 
@@ -338,14 +297,9 @@
   <div class="center"><h2>Up and running in minutes</h2><p class="sub">Build with Docker on your machine, install the .eap, point your agent at the camera.</p></div>
   <div class="steps" style="max-width:640px;margin:0 auto">
       <div class="step"><span class="n"></span><div><h4>Get the package</h4><p>Download a prebuilt <span class="mono">.eap</span> from <a href="https://github.com/kotyzap/EdgeMCP-for-Axis/releases" target="_blank" rel="noopener">Releases</a>, or build it yourself (ARTPEC-8 / <span class="mono">aarch64</span>; Docker is used only to build).</p>
-        <pre class="code mono">sh dev-loop.sh build   <span class="c"># lean package, fastest loop</span>
-sh release.sh          <span class="c"># minimal · standard · airgap</span>
-
-<span class="c"># optional, for the air-gap package only:</span>
-sh fetch-whisper.sh    <span class="c"># bundle the speech model  (74 MB)</span>
-sh fetch-kokoro.sh     <span class="c"># bundle the neural voice (112 MB)</span></pre>
-        <p style="margin-top:10px">Three packages: <b>minimal</b> downloads the engine on first run, <b>standard</b> bundles it,
-          and <b>airgap</b> carries the engine, the speech model and the voice so the camera never needs a route out.</p></div></div>
+        <pre class="code mono">sh dev-loop.sh build   <span class="c"># dev package, fastest loop</span>
+sh release.sh          <span class="c"># release package + notes</span></pre>
+        <p style="margin-top:10px">One package, self-contained — the MCP server and nothing else. Around 24 MB.</p></div></div>
       <div class="step"><span class="n"></span><div><h4>Install on the camera</h4><p>System → Apps → enable <em>Allow unsigned apps</em> → upload the <span class="mono">.eap</span> → Start. Then enter VAPIX admin credentials on the settings page.</p>
         <figure class="shot" style="margin-top:14px">
           <img src="img/edgemcp-installed-on-camera.png" alt="The EdgeMCP for Axis ACAP installed and running on an AXIS Q1656 Box Camera" onerror="this.closest('figure').style.display='none'">

@@ -18,10 +18,9 @@ camscripter-build/
 # os junk
 .DS_Store
 
-# Fetched at build time by fetch-*.sh, never in git (see the Dockerfile note):
-#   html/vendor -> whisper speech model (74 MB) + kokoro neural voice (112 MB)
-#   bin/        -> the Needle engine and the bundled ARM node runtimes
-app/html/vendor/
+# bin/ holds the ARM node runtimes the Dockerfile downloads at build time.
+# (html/vendor and the Needle engine left the project in 2.0.0 — see _removed/
+# and "Needle LLM on AXIS/src-extracted-from-edgemcp".)
 app/bin/
 
 # dev-loop / release scratch
@@ -30,10 +29,12 @@ app/bin/
 
 # stray build leftovers
 *.eap copy
-Needle
 
 # scratch created during the 2026-09 SDK v2 migration / git bring-up
 app/.migration-backup/
 .gitjunk/
 .git-commit-msg.txt
 _to_delete/
+
+# 2.0.0 extraction holding pen — rm once you are happy
+_removed/

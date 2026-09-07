@@ -1,7 +1,7 @@
 # Standalone ACAP build for AXIS OS 11/12 (Native SDK), bundling a Node.js app.
 # Target: ARTPEC-8 (aarch64) — Axis Q1656. One architecture per build via --build-arg ARCH.
-#   docker build --build-arg ARCH=aarch64 --build-arg VERSION=12.11.0 -t needle_mcp:arm64 .
-#   docker cp $(docker create needle_mcp:arm64):/opt/app/. ./build-arm64   # .eap lands here
+#   docker build --build-arg ARCH=aarch64 --build-arg VERSION=12.11.0 -t edgemcp:arm64 .
+#   docker cp $(docker create edgemcp:arm64):/opt/app/. ./build-arm64   # .eap lands here
 
 ARG ARCH=aarch64
 # SDK 12.11.0 is the floor for manifest schema 2.2.0 (2.0.0 needs 12.10, 2.1.0/2.2.0
@@ -47,17 +47,6 @@ RUN apt-get update && apt-get install -y curl wget xz-utils jq && \
 
 COPY app/ /opt/app/
 
-# The Needle engine (bin/needle-<arch>, ~15 MB, weights baked in) is fetched on
-# the host by fetch-needle.sh — it is not in git. Do NOT ${STRIP} it: the
-# weights live in its sections and the SDK strip is a different toolchain.
-RUN ls -la bin/ 2>/dev/null || true; \
-    if [ ! -f bin/needle-arm64 ] && [ ! -f bin/needle-armhf ]; then \
-      echo "WARNING: no Needle engine in app/bin — building without it." >&2; \
-      echo "         run: sh fetch-needle.sh arm64   (Needle features stay disabled)" >&2; \
-    else \
-      echo "Needle engine present: $(ls -la bin/needle-* | tr -s ' ')"; \
-    fi
-
 # Production deps + compile TypeScript -> dist/
 #
 # `npm ci`, not `npm install`: ci installs EXACTLY what package-lock.json says
@@ -73,12 +62,12 @@ RUN TARGET_ARCH="$ARCH" && \
     . /opt/axis/acapsdk/environment-setup* && \
     echo "Build TARGET_ARCH=[$TARGET_ARCH]" && \
     case "$TARGET_ARCH" in \
-      aarch64) rm -f bin/node-armhf bin/needle-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;; \
-      armv7hf) rm -f bin/node-arm64 bin/needle-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;; \
+      aarch64) rm -f bin/node-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;; \
+      armv7hf) rm -f bin/node-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;; \
       *) echo "Unknown TARGET_ARCH=[$TARGET_ARCH]" >&2; exit 1 ;; \
     esac && \
     sed -i "s/\"architecture\": \"[^\"]*\"/\"architecture\": \"$TARGET_ARCH\"/" manifest.json && \
-    chmod +x needle_mcp 2>/dev/null; \
+    chmod +x edgemcp 2>/dev/null; \
     echo "=== active manifest.json ===" && cat manifest.json
 
 # Build the .eap. GOTCHA #5: html/ is auto-included — do NOT pass it via -a.

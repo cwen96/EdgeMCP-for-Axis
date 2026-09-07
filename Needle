@@ -1,0 +1,4 @@
+== excluding developer extras from the package ==
+  set aside app/html/vendor (offline speech)
+== building 1.9.0 ==
+  registry unreachable — retrying with the classic builder

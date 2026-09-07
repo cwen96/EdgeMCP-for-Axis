@@ -1,5 +1,5 @@
 #!/bin/sh
-# ACAP entry point. FILENAME must equal `appName` in manifest.json (needle_mcp).
+# ACAP entry point. FILENAME must equal `appName` in manifest.json (edgemcp).
 # AXIS OS launches the file named after appName. runMode=respawn restarts it
 # after a settings save / crash. Picks the bundled Node for this architecture
 # and runs the compiled app.
@@ -16,7 +16,7 @@ mkdir -p "$PERSISTENT_DATA_PATH"
 # hardware runs from internal storage and an unprivileged app user cannot write
 # to the SD card root anyway, so the SD branch here never fired. The per-app
 # storage area is tried first for cameras where AXIS OS grants one.
-AREA=/var/spool/storage/areas/SD_DISK/needle_mcp
+AREA=/var/spool/storage/areas/SD_DISK/edgemcp
 if mkdir -p "$AREA" 2>/dev/null && touch "$AREA/.wtest" 2>/dev/null; then
     rm -f "$AREA/.wtest"; RUNTIME_DIR="$AREA/runtime"
 else

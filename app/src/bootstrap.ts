@@ -26,7 +26,6 @@ import { vapix } from './vapix';
 import { loadSettings, saveSettings, redactedSettings, isConfigured, Settings } from './settings';
 import { pushLog, getLogs, describeMcp, markMcpActivity, setClient, setClientTag } from './logbuf';
 import { APP_VERSION } from './version';
-import { needleRouter, initNeedle, shutdownNeedle } from './needle';
 
 const PRIMARY_PORT = parseInt(process.env.HTTP_PORT ?? '32554', 10);
 const HTML_DIR = path.join(__dirname, '..', 'html');
@@ -103,7 +102,7 @@ async function statusCgi(_req: Request, res: Response): Promise<void> {
     version: APP_VERSION,
     configured,
     endpoints: {
-      reverseProxy: '/local/needle_mcp/mcp',
+      reverseProxy: '/local/edgemcp/mcp',
       direct: s.directPortEnabled ? `:${s.directPort}/mcp` : null,
     },
   };
@@ -192,7 +191,7 @@ function logCgi(req: Request, res: Response): void {
 // ---- App wiring ------------------------------------------------------------
 
 // The camera's reverse proxy may forward the bare path (/status.cgi), the full
-// prefixed path (/local/needle_mcp/status.cgi), or some variant, depending on
+// prefixed path (/local/edgemcp/status.cgi), or some variant, depending on
 // firmware. Match on the path SUFFIX so routing works regardless of prefix.
 const RE_MCP = /\/mcp\/?$/;
 const RE_STATUS = /\/status\.cgi$/;
@@ -274,10 +273,6 @@ function buildPrimaryApp(): express.Express {
   });
   app.use(express.json({ limit: '4mb' }));
   registerRoutes(app, true, 'proxy');
-  // Needle endpoints (/needle.cgi, /needle_ask.cgi, /needle_selftest.cgi). Primary app
-  // only, so they sit behind the camera's admin digest auth like the other CGIs
-  // and are never exposed on the direct LAN port.
-  app.use(needleRouter());
   // Convenience for local dev / direct access (AXIS OS serves the real one).
   if (fs.existsSync(HTML_DIR)) {
     app.use('/', express.static(HTML_DIR));
@@ -375,18 +370,13 @@ function main(): void {
   const primary = buildPrimaryApp();
   const primaryServer = primary.listen(PRIMARY_PORT, '0.0.0.0', () => {
     pushLog('info', `primary HTTP server listening on ${PRIMARY_PORT}`);
-    pushLog('info', 'MCP endpoint (via reverse proxy): /local/needle_mcp/mcp');
+    pushLog('info', 'MCP endpoint (via reverse proxy): /local/edgemcp/mcp');
   });
 
   syncDirectServer();
 
-  // Non-blocking: a missing engine binary or a failed start is logged and the
-  // MCP server keeps working. Needle never gets to break the ACAP.
-  void initNeedle();
-
   const shutdown = () => {
     pushLog('info', 'shutting down...');
-    shutdownNeedle();
     primaryServer.close();
     directServer?.close();
     process.exit(0);

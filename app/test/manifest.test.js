@@ -81,6 +81,10 @@ test('manifest and package.json versions agree', () => {
 test('the reverse-proxy surface is intact', () => {
   const rp = manifest.acapPackageConf.configuration.reverseProxy;
   assert.ok(Array.isArray(rp) && rp.length > 0);
+  // EdgeMCP is an MCP server: /mcp plus the three operator CGIs, nothing else.
+  // Needle's nine endpoints left in 2.0.0 and must not creep back.
+  assert.deepStrictEqual(rp.map((e) => e.apiPath).sort(),
+    ['log.cgi', 'mcp', 'settings.cgi', 'status.cgi']);
   const mcp = rp.find((e) => e.apiPath === 'mcp');
   assert.ok(mcp, 'the /mcp proxy entry is what every client connects through');
   assert.strictEqual(mcp.access, 'admin');
@@ -90,8 +94,11 @@ test('the reverse-proxy surface is intact', () => {
 });
 
 test('appName still matches the launcher and the proxy prefix', () => {
-  // Renaming appName strands every existing install and client config.
-  assert.strictEqual(setup.appName, 'needle_mcp');
+  // Renaming appName strands every existing install and client config. It was
+  // changed once, deliberately, in 2.0.0: `needle_mcp` described an on-camera LLM
+  // this app no longer contains, and kept the id from the standalone Needle that
+  // does. 2.0.0 was already a breaking release, so that was the moment.
+  assert.strictEqual(setup.appName, 'edgemcp');
   assert.ok(fs.existsSync(path.join(root, setup.appName)),
     `the launcher file must be named ${setup.appName}`);
 });

@@ -35,7 +35,7 @@ cd "$(dirname "$0")"
 CAM="${CAM:-192.168.1.156}"
 USER="${VAPIX_USER:-root}"
 PASS="${VAPIX_PASS:-pass2}"
-APP=needle_mcp
+APP=edgemcp
 OUT=phase0/results
 mkdir -p "$OUT"
 TS=$(date +%Y%m%d-%H%M%S)
@@ -161,7 +161,7 @@ build() {
   set_aside_extras
 
   log "docker build"
-  docker_build needle_mcp:arm64 "$OUT/$TS-build.log"
+  docker_build edgemcp:arm64 "$OUT/$TS-build.log"
   RC=$?
   # Back in the tree immediately: the .eap is built, and leaving the working
   # copy short of 74 MB while the rest of the script runs invites confusion.
@@ -186,7 +186,7 @@ build() {
   EXPECT="$(echo "$FRIENDLY" | tr ' ' '_')_$(echo "$VER" | tr '.' '_')_aarch64.eap"
   echo "computed expected name: $EXPECT" >> "$XLOG"
 
-  CID=$(docker create needle_mcp:arm64 2>>"$XLOG")
+  CID=$(docker create edgemcp:arm64 2>>"$XLOG")
   echo "container: $CID" >> "$XLOG"
   EAP=""
 
@@ -196,7 +196,7 @@ build() {
       echo "strategy 1 (computed name): OK" >> "$XLOG"
     else
       echo "strategy 1 (computed name): failed" >> "$XLOG"
-      NAME=$(docker run --rm --entrypoint sh needle_mcp:arm64 \
+      NAME=$(docker run --rm --entrypoint sh edgemcp:arm64 \
                -c 'ls -1 /opt/app/*.eap 2>/dev/null | head -1' 2>>"$XLOG" | tr -d "\r")
       echo "strategy 2 listed: [$NAME]" >> "$XLOG"
       if [ -n "$NAME" ]; then
@@ -213,7 +213,7 @@ build() {
     cat "$XLOG"
     echo ""
     echo "Manual escape hatch:"
-    echo "  CID=\$(docker create needle_mcp:arm64)"
+    echo "  CID=\$(docker create edgemcp:arm64)"
     echo "  docker cp \"\$CID:/opt/app/\" ./eap-out && docker rm -f \$CID"
     echo "  ls eap-out/*.eap"
     return 1

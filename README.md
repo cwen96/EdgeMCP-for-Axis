@@ -8,15 +8,16 @@ It speaks **both MCP protocol revisions from one endpoint**: 2025-era clients ov
 path, and **2026-07-28** clients — which dropped the `initialize` handshake and protocol sessions
 entirely — natively, including `server/discover` and cacheable `tools/list` results.
 
-It also ships **Needle**, a small language model that runs *on the camera* and drives those same tools
-with no agent connected at all — by voice, or straight off camera events. See
-[Needle — the agentic LLM](#needle--the-agentic-llm) below.
-
 Built with the ACAP **Native SDK** (Node.js 20 bundled into the package). No Docker runs on the camera —
 Docker is only used to *build* the `.eap` on your Mac.
 
-> The package id stays `needle_mcp` — it is the install path, the proxy prefix and the console URL, so
-> renaming it would strand existing installs and client configs. Only the display name changed.
+> **2.0.0 removed the on-camera agent.** 1.x bundled a 45M language model, speech-to-text and a neural
+> voice alongside the MCP server — 89 % of the download and nine of the thirteen endpoints, inside a
+> product called EdgeMCP. This is an MCP server and nothing else. The agent continues as its own
+> project; its source was moved to `Needle LLM on AXIS/src-extracted-from-edgemcp/`.
+>
+> The package id changed with it, `needle_mcp` → `edgemcp`, so existing installs are not upgraded in
+> place and client URLs move to `/local/edgemcp/mcp`.
 
 **Links:** [Project page](https://kotyzap.github.io/EdgeMCP-for-Axis/) ·
 [Releases (prebuilt .eap)](https://github.com/kotyzap/EdgeMCP-for-Axis/releases)
@@ -28,13 +29,10 @@ EdgeMCP-for-Axis/
 ├── Dockerfile              # ACAP Native SDK build (aarch64)
 ├── build.sh                # docker build + docker cp -> .eap
 ├── dev-loop.sh             # fast iteration: build, deploy, ask, tail
-├── release.sh              # the three release variants, with verification
-├── fetch-whisper.sh        # bundle the offline speech model  (74 MB)
-├── fetch-kokoro.sh         # bundle the offline neural voice (112 MB)
-├── fetch-needle.sh         # bundle the LLM engine
+├── release.sh              # build + verify + notes -> releases/
 └── app/
-    ├── manifest.json        # schemaVersion 2.2.0; appName needle_mcp
-    ├── needle_mcp           # launcher (filename == appName)
+    ├── manifest.json        # schemaVersion 2.2.0; appName edgemcp
+    ├── edgemcp              # launcher (filename == appName)
     ├── Makefile             # no-op (acap-build runs make)
     ├── LICENSE
     ├── package.json         # main: dist/bootstrap.js; `npm test` runs the suite
@@ -51,10 +49,6 @@ EdgeMCP-for-Axis/
     │   ├── version.ts        # app version, read from package.json
     │   ├── vapix.ts          # Digest auth client (MD5 + SHA-256)
     │   ├── settings.ts       # persisted config (PERSISTENT_DATA_PATH)
-    │   ├── needle/           # the on-camera LLM: engine, agent, toolBridge,
-    │   │                     # profiles, presets, reply, eventWatch, counting,
-    │   │                     # camoverlay, assets + speechAssets (on-demand
-    │   │                     # model downloads), selftest
     │   └── tools/            # device, imaging, events, apps, system, ptz,
     │                         # io, storage, streaming, camstreamer,
     │                         # camswitcher, camoverlay, aoa, lpv, vmd4,
@@ -68,10 +62,7 @@ EdgeMCP-for-Axis/
     │                         # (shared ACAP factories) + deviceConfigApi
     │                         # (shared REST helper)
     └── html/
-        ├── index.html       # settings UI (light default + theme switcher)
-        ├── console.html     # the voice console
-        ├── neural-voice.js  # Kokoro loader, shared by both pages
-        └── kokoro-test.html # audition the voice on a laptop, no camera needed
+        └── index.html       # settings UI (light default + theme switcher)
 ```
 
 ## Requirements
@@ -304,47 +295,6 @@ of the already-covered `ntp_get_info`/`ntp_set_client_configuration`. See ROADMA
 
 See `ROADMAP.md` for what's next.
 
-## Needle — the agentic LLM
-
-MCP hands the camera to an AI somewhere else. Needle is the other direction: a quantised language model
-running on the camera's own CPU, turning plain language into the **same** tool calls, with **no agent, no
-laptop and no internet** in the loop.
-
-- **Tool calls, not prose.** Needle emits a tool name, arguments and a confidence score — never an essay.
-  Everything goes through `guardrails.ts`, so access levels, rate limits and `confirm: true` apply exactly
-  as they do over MCP. A question with no matching tool is refused rather than improvised.
-- **Dry run.** A switch on the settings page lets it decide without acting. The console shows what it
-  *would* have done, which is how you tune a profile before trusting it with a relay.
-- **Event-driven.** Point it at camera event topics and an analytics trigger becomes a preset move, a
-  relay, a recording or an overlay, decided on the device.
-- **Speak to it.** The console transcribes your microphone **in the browser** with a Whisper model served
-  by the camera. Web Speech *recognition* is deliberately not used — it would upload the audio.
-- **And it answers aloud.** By default your operating system's voice, chosen properly rather than left to
-  the platform default. Optionally **Kokoro-82M**, served by the camera, so every operator hears the same
-  voice no matter what their machine has installed.
-
-### The optional downloads
-
-Three assets are downloaded once by the *camera* and then served same-origin, or bundled at build time
-for sites with no uplink. Each is independent — none of them being present may break any of the others.
-
-| Asset | Size | On-demand | Bundled at build |
-|---|---|---|---|
-| LLM engine | ~15 MB | settings page | `fetch-needle.sh` |
-| Speech-to-text (whisper-tiny.en) | 74 MB | settings page | `fetch-whisper.sh` |
-| Neural voice (Kokoro-82M q8) | 112 MB | "Enable the neural voice" | `fetch-kokoro.sh` |
-
-Hear the voice before committing 112 MB to a build:
-
-```sh
-sh fetch-kokoro.sh
-cd app/html && python3 -m http.server 8000
-# open http://localhost:8000/kokoro-test.html
-```
-
-`file://` will not work — WebAssembly and module imports need a real origin. On a camera the same page
-doubles as a diagnostic: `.../kokoro-test.html?base=../speech/`.
-
 ## Security & guardrails
 
 See [SECURITY.md](SECURITY.md) for the full model. In short:
@@ -428,21 +378,15 @@ Prefer not to build? Grab a prebuilt `.eap` from
 Requires Docker Desktop on your Mac.
 
 ```sh
-sh dev-loop.sh build     # lean dev package -> build-arm64/
-sh release.sh            # minimal / standard / airgap -> releases/
+sh dev-loop.sh build     # dev package -> build-arm64/
+sh release.sh            # release package + notes -> releases/
 ```
 
-`dev-loop.sh` sets `app/html/vendor` and the engine binaries aside automatically, so an iteration package
-stays small; `DEV_FULL=1 sh dev-loop.sh build` bundles them instead. The three release variants are:
-
-| Variant | Engine | Speech + voice | For |
-|---|---|---|---|
-| `minimal` | downloaded | downloaded | smallest package; camera needs a route out once |
-| `standard` | bundled | downloaded | the default |
-| `airgap` | bundled | bundled | a camera that will never reach the internet |
-
-`release.sh` verifies each package against what was asked for — an `airgap` build missing the voice model
-is refused rather than shipped, and a `minimal` build that accidentally carries it is refused too.
+`release.sh` refuses to build if the manifest's `vendor` is not your My Axis account email — the
+signing portal rejects anything else with ACAP000045, and since the manifest is baked in at build
+time, a rejected upload means a full rebuild. It also verifies the built package: the launcher must
+be named after `appName`, `dist/` and the node runtime must be present, and anything Needle-shaped
+must not be.
 
 ## Install
 
@@ -454,7 +398,7 @@ Camera UI → **System → Apps** → enable *Allow unsigned apps* → **Add app
 Two endpoints:
 
 - Reverse-proxied (camera enforces admin digest auth):
-  `http://<camera-ip>/local/needle_mcp/mcp`
+  `http://<camera-ip>/local/edgemcp/mcp`
 - Direct LAN port (for clients without digest; optional bearer token):
   `http://<camera-ip>:8000/mcp`
 
@@ -462,7 +406,7 @@ Two endpoints:
 claude mcp add --transport http axis-q1656 http://<camera-ip>:8000/mcp
 ```
 
-The voice console lives at `http://<camera-ip>/local/needle_mcp/console.html`.
+The voice console lives at `http://<camera-ip>/local/edgemcp/console.html`.
 
 Inspect with: `npx @modelcontextprotocol/inspector`
 
@@ -470,7 +414,7 @@ Inspect with: `npx @modelcontextprotocol/inspector`
 
 - [ ] `npm test` passes (44) before building anything
 - [ ] `.eap` installs and starts on AXIS OS 12.10+ without manifest errors
-- [ ] Settings page loads at `http://<ip>/local/needle_mcp/index.html` — proves the schema-v2 `reverseProxy` survived
+- [ ] Settings page loads at `http://<ip>/local/edgemcp/index.html` — proves the schema-v2 `reverseProxy` survived
 - [ ] `status.cgi` reports `"vapix":{"ok":true}` after credentials are entered
 - [ ] `tools/list` returns 232 at the default Operate level, and `reboot_camera` is NOT among them
 - [ ] `curl -X POST http://<ip>:8000/mcp` with an `initialize` body returns server info (2025 path)
@@ -480,11 +424,8 @@ Inspect with: `npx @modelcontextprotocol/inspector`
 - [ ] `set_param` refuses non-allowlisted groups
 - [ ] App survives respawn (save settings → app restarts → MCP still answers)
 - [ ] Clean SIGINT exit
-- [ ] Needle answers a spoken question and the console shows the tool call it chose
-- [ ] Dry run decides without acting; switching it off actually moves the camera
-- [ ] "Enable the neural voice" downloads, then the answer is spoken by Kokoro
-- [ ] With the voice model absent the answer is still spoken — by the system voice, not silence
-- [ ] The console loads no off-origin resource: DevTools → Network shows nothing outside the camera
+- [ ] The settings page loads no off-origin resource: DevTools → Network shows nothing outside the camera
+- [ ] The package contains nothing Needle-shaped: `tar tzf <eap> | grep -i needle` is empty
 
 ## Notes
 
@@ -497,15 +438,8 @@ Inspect with: `npx @modelcontextprotocol/inspector`
   `manifest.json` when releasing.
 - `reboot_camera` and `factory_default` are exposed over MCP but always require `confirm: true`.
 - `settings.cgi` rejects a `directPort` outside 1–65535 or colliding with the primary port.
-- The speech model and the neural voice ship **two different ONNX Runtime builds under the same
-  filename** (transformers.js 3.0.2 vs 3.5.1). They live in separate directories on purpose — put them
-  side by side and whichever was written last silently breaks the other.
-- `kokoro-js` hard-codes its voice URL at huggingface.co and exposes no way to redirect it, so
-  `neural-voice.js` installs a fetch shim: Hugging Face URLs are rewritten to the camera, and any other
-  off-origin request is rejected with a named error rather than quietly succeeding on a site that happens
-  to have internet.
 
----
-
-AXIS is a trademark of Axis AB. **EdgeMCP for Axis** is an independent project by Pavel Kotyza <kotyza@gmail.com>,
-not affiliated with or endorsed by Axis Communications.
+> Two hard-won notes about the speech model and the neural voice moved out with the agent — see
+> `Needle LLM on AXIS/src-extracted-from-edgemcp/README-EXTRACTION.md` and this repo's history at
+> tag `v2.0.0`. They are about ONNX Runtime builds colliding and `kokoro-js` hard-coding a Hugging
+> Face URL; neither applies to an MCP server.

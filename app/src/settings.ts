@@ -26,60 +26,6 @@ export interface Settings {
   theme: 'light' | 'dark';
   /** Force a specific Live Log logo ('' = auto-detect from client name/UA). */
   logoOverride: '' | 'claude' | 'gemini' | 'openai' | 'antigravity' | 'generic';
-
-  // ---- Needle (on-camera 45M tool-calling model) --------------------------
-  /** Master switch for the local Needle agent. Off = the ACAP behaves exactly as before. */
-  needleEnabled: boolean;
-  /** React to analytics events automatically (needs needleEnabled). */
-  needleEventsEnabled: boolean;
-  /** Decide but never execute. Safe default while rules are being tuned. */
-  needleDryRun: boolean;
-  /** Comma-separated ONVIF topic substrings to react to, e.g. "ObjectAnalytics,VMD". */
-  needleTopics: string;
-  /**
-   * Site facts the model resolves events against, e.g.
-   * "site: loading dock; hours 07:00-19:00; alarm relay 1; preset dock".
-   * FACTS, not instructions — Needle's system turn ignores instructions by design.
-   */
-  needleContext: string;
-  /**
-   * Event poll cadence in ms (1000-60000).
-   *
-   * Keep this at or above how long a decision takes (~6-10 s on an ARTPEC-8).
-   * The watcher never overlaps ticks, so a shorter interval does not produce
-   * more decisions — it just wakes Node on cores the model is using, and makes
-   * the configured cadence a fiction.
-   */
-  needlePollMs: number;
-  /** Refuse to execute a call below this confidence (0 = gate off). */
-  needleMinConfidence: number;
-  /**
-   * Where parsed ALPR queries are POSTed. The camera parses natural language
-   * into a validated query object; something else does the searching.
-   * Empty = keep the JSON in the HTTP response only.
-   */
-  needleQueryWebhook: string;
-  /**
-   * Which CamOverlay widgets the model may show and hide, by name, comma
-   * separated. Empty = pick automatically (weather and info ticker first, then
-   * whatever the operator named), capped at MAX_WIDGETS because every name is
-   * rendered into a 256-token window.
-   */
-  needleWidgets: string;
-  /** CamOverlay Custom Graphics service id used to show answers on the video. */
-  needleOverlayService: number;
-  /** Text field name inside that Custom Graphic. */
-  needleOverlayField: string;
-  /** How long an answer stays on screen before the widget is hidden again. */
-  needleOverlayHoldSec: number;
-  /**
-   * Put answers on the video by default.
-   *
-   * A setting rather than a per-request flag because the request is not always
-   * a person: an event-driven decision has no console and no checkbox, and the
-   * overlay is the ONLY place it can report what it did.
-   */
-  needleOverlayEcho: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -92,43 +38,6 @@ const DEFAULTS: Settings = {
   accessLevel: 'operate',
   theme: 'light',
   logoOverride: '',
-  // Needle is opt-in. Dry run is NOT on by default.
-  //
-  // It used to be, defended as "the same posture as directPortEnabled", but it
-  // is not the same kind of switch: directPortEnabled opens a network port,
-  // dry run only decides whether a tool the user explicitly asked for runs.
-  // Three problems with the old default:
-  //
-  //  1. A reinstall wipes localdata/settings.json, so the app came back on
-  //     defaults and every build silently re-armed dry run. Untick it, iterate
-  //     once, and it is back on with nothing saying so — indistinguishable from
-  //     a broken checkbox. The persistence was never broken; the default was
-  //     overwriting a deliberate choice.
-  //  2. Needle is already gated twice — needleEnabled is off by default and the
-  //     access level / profile decides which tools exist at all.
-  //  3. It trains distrust of the reply. "Moving to Home (dry run)" beside a
-  //     camera that did not move reads as a broken feature, and the habit that
-  //     forms is ignoring the suffix — the wrong habit for the one case dry run
-  //     exists for.
-  //
-  // Still available as a deliberate choice: the settings checkbox, the "Dry run"
-  // button next to Ask, and an explicit "dryRun": true in a needle_ask.cgi body,
-  // which still overrides this. Nobody has to remember to turn it off.
-  needleEnabled: false,
-  needleEventsEnabled: false,
-  needleDryRun: false,
-  needleTopics: 'ObjectAnalytics,VMD',
-  needleContext: '',
-  // 10 s, not 3 s: one decision measured 6-10 s on the Q1656, so a 3 s poll
-  // could never be honoured and only added wakeups.
-  needlePollMs: 10000,
-  needleMinConfidence: 0,
-  needleQueryWebhook: '',
-  needleWidgets: '',
-  needleOverlayService: 5,
-  needleOverlayField: 'field1',
-  needleOverlayHoldSec: 3,
-  needleOverlayEcho: false,
 };
 
 let resolvedDataDir: string | null = null;
@@ -162,8 +71,8 @@ function dataDir(): string {
   const rawCandidates = [
     process.env.PERSISTENT_DATA_PATH,
     path.join(__dirname, '..', 'localdata'),
-    '/usr/local/packages/needle_mcp/localdata',
-    path.join(os.tmpdir(), 'needle_mcp'),
+    '/usr/local/packages/edgemcp/localdata',
+    path.join(os.tmpdir(), 'edgemcp'),
   ].filter((c): c is string => !!c);
   const candidates = rawCandidates.map((c) =>
     path.isAbsolute(c) ? c : path.resolve(__dirname, '..', c)
@@ -179,7 +88,7 @@ function dataDir(): string {
     }
   }
   // Last resort — return tmp even if the probe failed, so writes throw a clear error.
-  resolvedDataDir = path.join(os.tmpdir(), 'needle_mcp');
+  resolvedDataDir = path.join(os.tmpdir(), 'edgemcp');
   console.error(`[edgemcp] no writable data dir found; using ${resolvedDataDir}`);
   return resolvedDataDir;
 }
