@@ -2,7 +2,7 @@
 // shape to VMD4 (getConfiguration + stateful per-profile event), just with
 // different trigger types (fence / loitering area / include area). Thin
 // wrappers around controlCgiAcapFactory.
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { registerControlCgiAcapTools } from './controlCgiAcapFactory';
 
 export function registerGuardAppTools(server: McpServer): void {

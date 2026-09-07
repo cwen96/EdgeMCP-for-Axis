@@ -9,7 +9,7 @@
 //   https://developer.axis.com/vapix/device-configuration/coordinate-conversion-api/
 //   https://developer.axis.com/vapix/device-configuration/event-schedules-api/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { guard, ToolResult } from './util';
 import { dcGet, dcPatch, dcPost, dcDelete, dcResult } from './deviceConfigApi';
 

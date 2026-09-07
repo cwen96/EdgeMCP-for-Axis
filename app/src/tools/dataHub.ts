@@ -7,7 +7,7 @@
 //   https://developer.axis.com/vapix/device-configuration/analytics-mqtt-api/
 //   https://developer.axis.com/vapix/device-configuration/data-transformation/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { guard, ToolResult } from './util';
 import { dcGet, dcPatch, dcPost, dcDelete, dcResult } from './deviceConfigApi';
 

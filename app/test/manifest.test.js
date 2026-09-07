@@ -32,6 +32,16 @@ test('fields removed in v2 are gone', () => {
   }
 });
 
+test('vendor is the My Axis account email, not a display name', () => {
+  // The signing portal matches this field EXACTLY against the email on the
+  // My Axis account. A display name ("Pavel Kotyza") fails the upload with
+  //   ACAP000045: Vendor name: ... does not match your email address: ...
+  // and because the manifest is baked in at build time, the already-built .eap
+  // cannot be patched — it is a full rebuild and re-upload. Cheaper to fail here.
+  assert.match(setup.vendor, /^[^@\s]+@[^@\s]+\.[^@\s]+$/,
+    `vendor must be the My Axis account email; got ${JSON.stringify(setup.vendor)}`);
+});
+
 test('vendorId is a 10-char hex string', () => {
   assert.match(setup.vendorId, /^[0-9a-f]{10}$/,
     'vendorId must be 10 hex chars and match the vendor registered in the ACAP Service Portal');

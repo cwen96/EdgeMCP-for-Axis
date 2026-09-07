@@ -1,6 +1,6 @@
 # Standalone ACAP build for AXIS OS 11/12 (Native SDK), bundling a Node.js app.
 # Target: ARTPEC-8 (aarch64) — Axis Q1656. One architecture per build via --build-arg ARCH.
-#   docker build --build-arg ARCH=aarch64 --build-arg VERSION=12.6.0 -t needle_mcp:arm64 .
+#   docker build --build-arg ARCH=aarch64 --build-arg VERSION=12.11.0 -t needle_mcp:arm64 .
 #   docker cp $(docker create needle_mcp:arm64):/opt/app/. ./build-arm64   # .eap lands here
 
 ARG ARCH=aarch64

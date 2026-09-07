@@ -5,7 +5,7 @@
 // JSON-RPC over POST /axis-cgi/viewarea/info.cgi (list, read-only) and
 // /axis-cgi/viewarea/configure.cgi (setGeometry/resetGeometry, Administrator).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 

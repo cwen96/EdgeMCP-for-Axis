@@ -11,7 +11,7 @@
 // firmware/model, so those four tools take a passthrough `params` object
 // mirroring the JSON-RPC params verbatim rather than re-declaring every field.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 

@@ -1,8 +1,12 @@
 # EdgeMCP for Axis (on-camera ACAP)
 
 A standalone ACAP (`.eap`) that runs a **Model Context Protocol server directly on an Axis camera**
-(ARTPEC-8, AXIS OS 12 — e.g. Q1656). It exposes VAPIX-backed tools over **Streamable HTTP** so Claude
-Desktop / Claude Code can connect to the camera and inspect/control it.
+(ARTPEC-8, AXIS OS 12.10–13 — e.g. Q1656). It exposes VAPIX-backed tools over **Streamable HTTP** so
+Claude Desktop / Claude Code can connect to the camera and inspect/control it.
+
+It speaks **both MCP protocol revisions from one endpoint**: 2025-era clients over the stateless legacy
+path, and **2026-07-28** clients — which dropped the `initialize` handshake and protocol sessions
+entirely — natively, including `server/discover` and cacheable `tools/list` results.
 
 It also ships **Needle**, a small language model that runs *on the camera* and drives those same tools
 with no agent connected at all — by voice, or straight off camera events. See
@@ -29,16 +33,21 @@ EdgeMCP-for-Axis/
 ├── fetch-kokoro.sh         # bundle the offline neural voice (112 MB)
 ├── fetch-needle.sh         # bundle the LLM engine
 └── app/
-    ├── manifest.json        # schemaVersion 1.7.4; appName needle_mcp
+    ├── manifest.json        # schemaVersion 2.2.0; appName needle_mcp
     ├── needle_mcp           # launcher (filename == appName)
     ├── Makefile             # no-op (acap-build runs make)
     ├── LICENSE
-    ├── package.json         # main: dist/bootstrap.js
+    ├── package.json         # main: dist/bootstrap.js; `npm test` runs the suite
     ├── tsconfig.json
+    ├── test/                 # node --test: guardrail/annotation invariants,
+    │                         # manifest schema-v2 checks, and both protocol
+    │                         # eras exercised over real HTTP
     ├── src/
-    │   ├── bootstrap.ts     # HTTP servers: /mcp, /status.cgi, /settings.cgi
-    │   ├── mcpServer.ts      # McpServer + tool registration (all 34 modules)
-    │   ├── guardrails.ts     # access levels, rate limits, allow-lists
+    │   ├── bootstrap.ts     # HTTP servers: /mcp, /status.cgi, /settings.cgi;
+    │   │                     # createMcpHandler per listener, origin guard
+    │   ├── mcpServer.ts      # tool catalog (built once) + per-request server
+    │   ├── guardrails.ts     # access levels, per-caller rate limits,
+    │   │                     # allow-lists, and the tool annotations
     │   ├── version.ts        # app version, read from package.json
     │   ├── vapix.ts          # Digest auth client (MD5 + SHA-256)
     │   ├── settings.ts       # persisted config (PERSISTENT_DATA_PATH)
@@ -64,6 +73,30 @@ EdgeMCP-for-Axis/
         ├── neural-voice.js  # Kokoro loader, shared by both pages
         └── kokoro-test.html # audition the voice on a laptop, no camera needed
 ```
+
+## Requirements
+
+| | |
+|---|---|
+| Camera | ARTPEC-8 (or ARTPEC-7 for the armv7hf build) |
+| AXIS OS | **12.10 – 13** — the floor comes from ACAP manifest schema v2, which the package uses because AXIS OS 13 requires it |
+| Build SDK | ACAP Native SDK **12.11.0** (schema 2.2.0 needs 12.11; older SDKs reject the manifest) |
+| Runtime | Node.js 20, bundled into the package |
+
+Cameras below AXIS OS 12.10 are not supported. That is a consequence of schema v2, not a choice —
+schema v2 is mandatory for AXIS OS 13, and an ACAP that does not declare `compatibleOsVersions` is
+rolled back when the device is upgraded.
+
+## Protocol support
+
+| | 2025-era client | 2026-07-28 client |
+|---|---|---|
+| Handshake | `initialize` | none — `server/discover` |
+| Sessions | stateless | removed from the spec |
+| `tools/list` | plain result | `resultType`, and a **1-hour cache hint** so the list is not re-sent every turn |
+| Served by | the SDK's stateless legacy path | natively |
+
+Both arrive at the same `/mcp` endpoint; nothing needs configuring per client.
 
 ## Tools (269 across 34 modules)
 

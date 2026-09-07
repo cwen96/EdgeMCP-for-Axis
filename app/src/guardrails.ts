@@ -229,18 +229,56 @@ const RATE_LIMIT_TOTAL = 60; // any tool calls / minute
 const RATE_LIMIT_WRITE = 20; // non-readonly tool calls / minute
 export const MAX_PTZ_PRESETS = 20;
 
-const allCalls: number[] = [];
-const writeCalls: number[] = [];
+/**
+ * Rate-limit buckets, keyed by caller rather than shared globally.
+ *
+ * A single global window meant the two listeners competed for one budget: an
+ * agent looping on the direct LAN port could exhaust it and the operator's own
+ * client, arriving through the camera's authenticated reverse proxy, would be
+ * refused for a minute with no indication why. They are different trust
+ * domains and get different budgets.
+ *
+ * The key is the listener, plus the presenting credential where there is one,
+ * so two LAN clients holding different tokens also cannot starve each other.
+ * Keying per source IP would be finer still, but the serving entry hands the
+ * factory a web-standard Request, which carries no peer address.
+ *
+ * Buckets are dropped once their window empties, so the map cannot grow
+ * without bound on a long-running camera.
+ */
+interface Bucket {
+  all: number[];
+  write: number[];
+}
+const buckets = new Map<string, Bucket>();
+
+function bucketFor(key: string): Bucket {
+  let b = buckets.get(key);
+  if (!b) {
+    b = { all: [], write: [] };
+    buckets.set(key, b);
+  }
+  return b;
+}
 
 function slide(arr: number[], now: number): void {
   while (arr.length && now - arr[0] > RATE_WINDOW_MS) arr.shift();
+}
+
+/** Drop buckets whose windows have gone empty. */
+function reapBuckets(now: number): void {
+  for (const [key, b] of buckets) {
+    slide(b.all, now);
+    slide(b.write, now);
+    if (b.all.length === 0 && b.write.length === 0) buckets.delete(key);
+  }
 }
 
 /**
  * Check whether `name` may run now. Returns null if allowed (and records the
  * call), or a human-readable refusal message.
  */
-export async function checkGuardrails(name: string): Promise<string | null> {
+export async function checkGuardrails(name: string, clientKey = 'default'): Promise<string | null> {
   const level = toolLevel(name);
   const allowed = loadSettings().accessLevel;
 
@@ -254,14 +292,16 @@ export async function checkGuardrails(name: string): Promise<string | null> {
   }
 
   const now = Date.now();
+  reapBuckets(now);
+  const { all: allCalls, write: writeCalls } = bucketFor(clientKey);
   slide(allCalls, now);
   slide(writeCalls, now);
   if (allCalls.length >= RATE_LIMIT_TOTAL) {
-    pushLog('warn', `guardrail: '${name}' rate-limited (${RATE_LIMIT_TOTAL} calls/min reached)`);
+    pushLog('warn', `guardrail: '${name}' rate-limited for ${clientKey} (${RATE_LIMIT_TOTAL} calls/min reached)`);
     return `Rate limit reached (${RATE_LIMIT_TOTAL} tool calls per minute). Wait a moment and try again.`;
   }
   if (level !== 'readonly' && writeCalls.length >= RATE_LIMIT_WRITE) {
-    pushLog('warn', `guardrail: '${name}' rate-limited (${RATE_LIMIT_WRITE} write calls/min reached)`);
+    pushLog('warn', `guardrail: '${name}' rate-limited for ${clientKey} (${RATE_LIMIT_WRITE} write calls/min reached)`);
     return `Write rate limit reached (${RATE_LIMIT_WRITE} state-changing calls per minute). Wait a moment and try again.`;
   }
 
@@ -280,6 +320,11 @@ export async function checkGuardrails(name: string): Promise<string | null> {
   allCalls.push(now);
   if (level !== 'readonly') writeCalls.push(now);
   return null;
+}
+
+/** Test seam: forget every rate-limit bucket. */
+export function resetRateLimits(): void {
+  buckets.clear();
 }
 
 /** Count configured PTZ presets via param.cgi. Fail-open (null) on any error. */

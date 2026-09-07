@@ -108,7 +108,7 @@ set_aside_extras() {
   fi
 }
 
-SDK_REF=axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+SDK_REF=axisecp/acap-native-sdk:12.11.0-aarch64-ubuntu24.04
 SDK_LOCAL=acap-sdk:local
 
 # Retag the pulled SDK image under a plain local name.
@@ -132,7 +132,7 @@ docker_build() {
   sdk_local && SDK_ARG="--build-arg SDK_IMAGE=$SDK_LOCAL"
 
   # shellcheck disable=SC2086
-  if docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 --build-arg VERSION=12.6.0 \
+  if docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 --build-arg VERSION=12.11.0 \
        --build-arg OS_VERSION=ubuntu24.04 -t "$TAG" . > "$LOG" 2>&1; then
     return 0
   fi
@@ -140,7 +140,7 @@ docker_build() {
     echo "  registry unreachable — retrying with the classic builder"
     # shellcheck disable=SC2086
     if DOCKER_BUILDKIT=0 docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 \
-         --build-arg VERSION=12.6.0 --build-arg OS_VERSION=ubuntu24.04 \
+         --build-arg VERSION=12.11.0 --build-arg OS_VERSION=ubuntu24.04 \
          -t "$TAG" . >> "$LOG" 2>&1; then
       return 0
     fi

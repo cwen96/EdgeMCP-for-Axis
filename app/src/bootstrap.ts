@@ -8,13 +8,19 @@
 //     can't do digest auth against the reverse proxy. LAN-only; can require a
 //     bearer token from settings.
 //
-// MCP transport: Streamable HTTP in stateless mode — a fresh transport + server
-// per POST /mcp, so nothing has to survive the camera's respawn lifecycle.
+// MCP transport: the SDK v2 serving entry (createMcpHandler). It answers BOTH
+// protocol eras from this one endpoint — 2025-era clients via the stateless
+// legacy path (`legacy: 'stateless'`, the default), and 2026-07-28 clients,
+// which removed initialize/sessions entirely, natively. Still a fresh server
+// per request from the factory, so nothing has to survive the camera's respawn
+// lifecycle; what is no longer rebuilt per request is the tool table itself
+// (see toolCatalog() in mcpServer.ts).
 import express, { Request, Response } from 'express';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { createMcpHandler } from '@modelcontextprotocol/server';
+import { toNodeHandler, originValidation } from '@modelcontextprotocol/node';
 import { createMcpServer } from './mcpServer';
 import { vapix } from './vapix';
 import { loadSettings, saveSettings, redactedSettings, isConfigured, Settings } from './settings';
@@ -27,14 +33,47 @@ const HTML_DIR = path.join(__dirname, '..', 'html');
 
 // ---- MCP (stateless Streamable HTTP) ---------------------------------------
 
-async function handleMcpPost(req: Request, res: Response): Promise<void> {
-  const server = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  res.on('close', () => {
-    transport.close();
-    server.close();
+/**
+ * One serving entry per listener, so the two get separate rate-limit budgets.
+ *
+ * 'proxy'  — the camera's reverse proxy, which has already enforced admin
+ *            digest auth before anything reaches us.
+ * 'direct' — the LAN listener, behind the origin guard and a bearer token.
+ *
+ * Within the direct channel the presenting credential is folded into the key,
+ * so two clients holding different tokens do not share a budget either.
+ */
+function buildMcpHandler(channel: 'proxy' | 'direct') {
+  const handler = createMcpHandler(
+    (ctx) => {
+      let key: string = channel;
+      const auth = ctx.requestInfo?.headers.get('authorization');
+      if (auth) {
+        key += ':' + crypto.createHash('sha256').update(auth).digest('hex').slice(0, 12);
+      }
+      return createMcpServer(key);
+    },
+    {
+      legacy: 'stateless',
+      onerror: (err) => pushLog('error', `mcp handler (${channel}): ${err.message}`),
+    },
+  );
+  // Bridges the handler's web-standard fetch() to Express's (req, res). The
+  // third argument is the already-parsed body — express.json() has consumed the
+  // stream by the time we get here, so the adapter must be handed the parsed
+  // value rather than being left to re-read a spent request.
+  return toNodeHandler(handler, {
+    onerror: (err) => pushLog('error', `mcp adapter (${channel}): ${err.message}`),
   });
-  try {
+}
+
+const mcpNodeHandlers = {
+  proxy: buildMcpHandler('proxy'),
+  direct: buildMcpHandler('direct'),
+};
+
+function makeMcpPostHandler(channel: 'proxy' | 'direct') {
+  return async function handleMcpPost(req: Request, res: Response): Promise<void> {
     markMcpActivity();
     const ua = String(req.headers['user-agent'] || '');
     if (ua) setClient('', ua); // record UA even for clients that skip initialize
@@ -42,17 +81,8 @@ async function handleMcpPost(req: Request, res: Response): Promise<void> {
     const tag = String((req.query.client ?? req.query.llm ?? '') as string).toLowerCase();
     if (tag) setClientTag(tag);
     for (const line of describeMcp(req.body, ua)) pushLog('info', line);
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
-  } catch (err) {
-    if (!res.headersSent) {
-      res.status(500).json({
-        jsonrpc: '2.0',
-        error: { code: -32603, message: 'Internal server error: ' + (err as Error).message },
-        id: null,
-      });
-    }
-  }
+    await mcpNodeHandlers[channel](req, res, req.body);
+  };
 }
 
 function methodNotAllowed(_req: Request, res: Response): void {
@@ -187,6 +217,10 @@ function bearerGate(req: Request, res: Response, next: express.NextFunction): vo
   if (!token) return next();
   const auth = String(req.headers['authorization'] || '');
   if (safeEqual(auth, `Bearer ${token}`)) return next();
+  // Name the scheme. Without this header a client sees an opaque 401 and gives
+  // up; with it, clients that support a static bearer credential know what to
+  // ask the operator for.
+  res.setHeader('WWW-Authenticate', 'Bearer realm="EdgeMCP for Axis"');
   res.status(401).json({
     jsonrpc: '2.0',
     error: { code: -32001, message: 'Unauthorized: bearer token required.' },
@@ -194,8 +228,8 @@ function bearerGate(req: Request, res: Response, next: express.NextFunction): vo
   });
 }
 
-function registerRoutes(app: express.Express, includeCgi: boolean): void {
-  app.post(RE_MCP, handleMcpPost);
+function registerRoutes(app: express.Express, includeCgi: boolean, channel: 'proxy' | 'direct'): void {
+  app.post(RE_MCP, makeMcpPostHandler(channel));
   app.get(RE_MCP, methodNotAllowed);
   app.delete(RE_MCP, methodNotAllowed);
   if (includeCgi) {
@@ -239,7 +273,7 @@ function buildPrimaryApp(): express.Express {
     next();
   });
   app.use(express.json({ limit: '4mb' }));
-  registerRoutes(app, true);
+  registerRoutes(app, true, 'proxy');
   // Needle endpoints (/needle.cgi, /needle_ask.cgi, /needle_selftest.cgi). Primary app
   // only, so they sit behind the camera's admin digest auth like the other CGIs
   // and are never exposed on the direct LAN port.
@@ -252,11 +286,33 @@ function buildPrimaryApp(): express.Express {
   return app;
 }
 
+/**
+ * DNS-rebinding guard for the direct listener.
+ *
+ * The attack: a page on the LAN user's browser resolves an attacker-controlled
+ * name to the camera's address and POSTs to :8000/mcp with the browser's
+ * network position. The bearer token does not help — the browser is simply
+ * asked to send it, or the port is running without one.
+ *
+ * Browsers always attach `Origin` on a cross-origin POST; the MCP clients this
+ * port exists for (Claude Desktop and friends) are not browsers and send none.
+ * The guard passes a missing Origin and rejects a present-but-not-allowed one
+ * with 403, which is exactly the shape of the threat. Allowing only loopback
+ * therefore blocks browser-originated calls without touching a real client.
+ */
+const validateOrigin = originValidation(['localhost', '127.0.0.1', '[::1]']);
+
 function buildDirectApp(): express.Express {
   const app = express();
+  // Runs before the bearer gate: a rebound request should never reach the
+  // token comparison at all.
+  app.use((req, res, next) => {
+    if (!validateOrigin(req, res)) return; // guard already answered 403
+    next();
+  });
   app.use(bearerGate);
   app.use(express.json({ limit: '4mb' }));
-  registerRoutes(app, false);
+  registerRoutes(app, false, 'direct');
   app.use(errorHandler);
   return app;
 }

@@ -14,7 +14,7 @@
 //   https://developer.axis.com/vapix/network-video/ntp-api/
 //   https://developer.axis.com/vapix/network-video/network-settings-api/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, extractXmlBlocks, parseFlatXml, ToolResult } from './util';
 

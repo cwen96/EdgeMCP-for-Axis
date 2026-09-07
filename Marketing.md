@@ -31,6 +31,8 @@ This is edge AI in the truest sense: the intelligence talks to the camera on the
 
 ## What the AI can actually do
 
+It speaks both MCP protocol revisions from the one endpoint — 2025-era clients, and the **2026-07-28** revision that removed the `initialize` handshake and protocol sessions — so a camera installed today keeps answering as clients migrate.
+
 Out of the box, the server exposes **269 tools across 34 modules** over MCP:
 
 - **Device & health** — model, serial, firmware, uptime, temperature, network info, and time.

@@ -6,7 +6,7 @@
 // the word form first and fall back to the symbol form on a non-2xx response —
 // same cascade approach as the autofocus tool.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, ToolResult } from './util';
 

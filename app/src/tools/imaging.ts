@@ -1,7 +1,7 @@
 // Imaging & optics tools. Q1656 is a fixed box camera (no pan/tilt); zoom/focus
 // are optics-controlled where supported.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, parseParamResponse, safeJson, ToolResult } from './util';
 

@@ -1,7 +1,7 @@
 // CamOverlay App tools — list/toggle services and update Custom Graphics.
 // Base path: /local/camoverlay/api/  (requires the CamOverlay ACAP installed).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, parseParamResponse, ToolResult } from './util';
 

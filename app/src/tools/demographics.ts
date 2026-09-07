@@ -5,7 +5,7 @@
 // Same query-flag CGI shape as Queue Monitor: /local/demographics/.api with
 // bare flags (tracks-live.json etc.) rather than key=value methods.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 

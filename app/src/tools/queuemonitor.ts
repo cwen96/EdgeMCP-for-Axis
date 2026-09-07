@@ -8,7 +8,7 @@
 // are bare, not key=value, so they're baked into the path and the vapix()
 // query option only carries the trailing key=value params (date/res).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, parseCsv, ToolResult } from './util';
 

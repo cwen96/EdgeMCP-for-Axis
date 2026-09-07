@@ -13,7 +13,7 @@
 //   https://developer.axis.com/vapix/network-video/systemready-api/
 //   https://developer.axis.com/vapix/network-video/system-settings/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 import { dcGet, dcPatch, dcPost, dcResult } from './deviceConfigApi';

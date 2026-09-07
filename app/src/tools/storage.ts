@@ -1,7 +1,7 @@
 // SD/network storage recording tools (axis-cgi/record/*.cgi).
 // Requires local storage (SD card or configured network share) on the device.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 

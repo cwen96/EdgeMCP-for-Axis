@@ -12,7 +12,7 @@
 // subscription, since a stateful topic reports its current value immediately
 // on subscribe.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 import { pullCurrentEvents, EventPullError } from './eventPull';

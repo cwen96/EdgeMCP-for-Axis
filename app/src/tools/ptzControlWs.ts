@@ -23,7 +23,7 @@
 // "ptz-control-ws_v1:getCapabilities") rather than confirmed against a real
 // device — treat their exact field names as best-effort until verified live.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import WebSocket from 'ws';
 import { vapix, digestAuthHeaderFromCache, vapixHostPort } from '../vapix';
 import { guard, jsonResult, errorResult, ToolResult } from './util';

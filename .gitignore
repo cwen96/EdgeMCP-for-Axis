@@ -31,3 +31,8 @@ app/bin/
 # stray build leftovers
 *.eap copy
 Needle
+
+# scratch created during the 2026-09 SDK v2 migration / git bring-up
+app/.migration-backup/
+.gitjunk/
+.git-commit-msg.txt

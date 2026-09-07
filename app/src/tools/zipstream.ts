@@ -6,7 +6,7 @@
 // (not the newer Google-JSON-style APIs). All calls take schemaversion=1 and
 // an optional camera=<channel> (omitted = all channels).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, extractXmlBlocks, extractXmlTagAll, parseFlatXml, xmlGeneralError, ToolResult } from './util';
 

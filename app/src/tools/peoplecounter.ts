@@ -8,7 +8,7 @@
 // (bare query-flag CGI, same shape as Queue Monitor) vs /a3dpc/api/... (a
 // proper REST-ish path layout, newer product).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, parseCsv, ToolResult } from './util';
 

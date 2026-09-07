@@ -3,7 +3,7 @@
 // vaconfig.cgi XML configuration mechanism. Thin wrappers around
 // legacyAcapFactory. All superseded by VMD4 / AOA on current AXIS OS, so
 // these mainly matter on older devices.
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { registerLegacyAcapTools } from './legacyAcapFactory';
 
 export function registerLegacyAnalyticsTools(server: McpServer): void {

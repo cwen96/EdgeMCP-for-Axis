@@ -12,7 +12,7 @@
 // an AOA scenario's alarm state is one — report their current value
 // immediately on subscribe, with no need to wait for a state change.
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult, errorResult, safeJson, ToolResult } from './util';
 import { pullCurrentEvents, EventPullError } from './eventPull';

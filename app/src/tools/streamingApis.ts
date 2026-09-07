@@ -12,7 +12,7 @@
 //   https://developer.axis.com/vapix/network-video/signed-video/
 //   https://developer.axis.com/vapix/network-video/analytics-metadata-producer-configuration/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { loadSettings } from '../settings';
 import { guard, jsonResult, errorResult, safeJson, parseParamResponse, ToolResult } from './util';

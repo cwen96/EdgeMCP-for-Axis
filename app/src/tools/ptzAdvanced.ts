@@ -6,7 +6,7 @@
 //   https://developer.axis.com/vapix/network-video/ptz-autotracker-api/
 //   https://developer.axis.com/vapix/network-video/ptz-orientation-aid/
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import {
   guard,

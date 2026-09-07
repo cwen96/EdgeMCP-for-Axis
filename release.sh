@@ -32,7 +32,12 @@
 set -eu
 cd "$(dirname "$0")"
 
-RELEASE_DIR="${RELEASE_DIR:-../Needle LLM on AXIS/dist}"
+# Publish inside this project. The old default pointed at "../Needle LLM on
+# AXIS/dist" — correct when this code lived in the Needle project, wrong ever
+# since it split off: tagged releases were landing outside the repo, beside
+# unrelated packages, while .gitignore here whitelists `releases/*.eap`.
+# Still overridable: RELEASE_DIR=/some/where sh release.sh
+RELEASE_DIR="${RELEASE_DIR:-releases}"
 
 # Which packages this run produces. Default publishes the two that matter: the
 # small one most people want, and the self-contained one air-gapped sites need.
@@ -70,7 +75,7 @@ trap restore EXIT INT TERM
 # Same offline-tolerant build as dev-loop.sh: BuildKit re-resolves the FROM tag
 # against the registry every time, so a DNS blip breaks a build that needs
 # nothing new. The classic builder uses the local SDK image without asking.
-SDK_REF=axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+SDK_REF=axisecp/acap-native-sdk:12.11.0-aarch64-ubuntu24.04
 SDK_LOCAL=acap-sdk:local
 
 build_it() {
@@ -82,7 +87,7 @@ build_it() {
     SDK_ARG="--build-arg SDK_IMAGE=$SDK_LOCAL"
   fi
   # shellcheck disable=SC2086
-  if docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 --build-arg VERSION=12.6.0 \
+  if docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 --build-arg VERSION=12.11.0 \
        --build-arg OS_VERSION=ubuntu24.04 -t needle_mcp:release . > "$STASH/build.log" 2>&1; then
     return 0
   fi
@@ -90,7 +95,7 @@ build_it() {
     echo "  registry unreachable — retrying with the classic builder"
     # shellcheck disable=SC2086
     DOCKER_BUILDKIT=0 docker build --pull=false $SDK_ARG --build-arg ARCH=aarch64 \
-      --build-arg VERSION=12.6.0 --build-arg OS_VERSION=ubuntu24.04 \
+      --build-arg VERSION=12.11.0 --build-arg OS_VERSION=ubuntu24.04 \
       -t needle_mcp:release . >> "$STASH/build.log" 2>&1 && return 0
   fi
   return 1
@@ -224,6 +229,27 @@ build_variant() {
   echo "  -> $RELEASE_DIR/$OUTNAME (${MB} MB)"
   BUILT="$BUILT $VARIANT"
 }
+
+# ---- signing pre-flight -----------------------------------------------------
+# A Docker acap-build only ever produces an UNSIGNED .eap. Signing is a manual
+# portal step (upload the package, download the signed one back) — there is no
+# CLI for it. What CAN be checked here is the one field that makes that upload
+# fail, before spending a build and a round trip on it:
+#
+#   the portal matches `vendor` EXACTLY against the My Axis account email, and
+#   rejects anything else with ACAP000045. The manifest is baked in at build
+#   time, so a rejected package is a full rebuild — not an edit.
+#
+# AXIS OS 13 removes unsigned installs entirely, so this stops being optional.
+VENDOR=$(sed -n 's/.*"vendor"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' app/manifest.json | head -1)
+case "$VENDOR" in
+  *@*.*) ;;
+  *) echo "REFUSING TO BUILD: manifest vendor is \"$VENDOR\"." >&2
+     echo "  The ACAP signing portal matches this against your My Axis account" >&2
+     echo "  email and rejects anything else with ACAP000045. Set it to that" >&2
+     echo "  email in app/manifest.json and rebuild." >&2
+     exit 1 ;;
+esac
 
 FRIENDLY=$(sed -n 's/.*"friendlyName"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' app/manifest.json | head -1)
 APPNAME=$(sed -n 's/.*"appName"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' app/manifest.json | head -1)

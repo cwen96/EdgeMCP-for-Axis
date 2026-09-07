@@ -3,7 +3,7 @@
 // Every tool callback is wrapped with checkGuardrails() (guardrails.ts):
 // operator access levels, rate limits, and resource caps are enforced in one
 // place, before any tool body runs.
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 import { APP_VERSION } from './version';
 import { checkGuardrails, toolAnnotations, isToolAllowed } from './guardrails';
 import { loadSettings } from './settings';
@@ -150,11 +150,33 @@ export function toolCatalog(): ToolSpec[] {
   return CATALOG;
 }
 
-export function createMcpServer(): McpServer {
-  const server = new McpServer({
-    name: 'edgemcp-for-axis',
-    version: APP_VERSION,
-  });
+/**
+ * Build a server instance for one request.
+ *
+ * `clientKey` identifies the caller for rate-limiting purposes — see the bucket
+ * comment in guardrails.ts. It is NOT an authorisation input: what a caller may
+ * do is decided by the operator's access level, not by who is asking.
+ */
+export function createMcpServer(clientKey = 'default'): McpServer {
+  const server = new McpServer(
+    {
+      name: 'edgemcp-for-axis',
+      version: APP_VERSION,
+    },
+    {
+      // P0.7. On the 2026-07-28 revision every cacheable result carries a
+      // freshness hint, and the SDK's default is ttlMs: 0 — "never cache".
+      // This tool list is 176 KB / ~44 000 tokens and only changes when the
+      // ACAP itself is upgraded, so re-sending it every turn is the single
+      // largest avoidable cost in the protocol. One hour, and 'private'
+      // because the list depends on this camera's access level and must not
+      // be cached by a shared intermediary and handed to another camera's
+      // client. 2025-era clients are unaffected — they never see these fields.
+      cacheHints: {
+        'tools/list': { ttlMs: 3_600_000, cacheScope: 'private' },
+      },
+    },
+  );
 
   const level = loadSettings().accessLevel;
 
@@ -178,7 +200,7 @@ export function createMcpServer(): McpServer {
         },
       } as Parameters<McpServer['registerTool']>[1],
       (async (...args: unknown[]) => {
-        const refusal = await checkGuardrails(spec.name);
+        const refusal = await checkGuardrails(spec.name, clientKey);
         if (refusal) return errorResult(refusal);
         return spec.cb(...args);
       }) as unknown as Parameters<McpServer['registerTool']>[2],

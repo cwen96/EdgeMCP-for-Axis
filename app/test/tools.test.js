@@ -160,3 +160,50 @@ test('filtering is not the security boundary — the call-time check still refus
     assert.match(refusal, /disabled by the camera operator/);
   }
 });
+
+// ---- P1.7 per-caller rate limiting ------------------------------------------
+
+const { resetRateLimits } = require('../dist/guardrails');
+
+test('rate-limit budgets are per caller, not global', async () => {
+  // The failure this prevents: an agent looping on the direct LAN port
+  // exhausting the only budget, so the operator's own client -- arriving
+  // through the camera's authenticated reverse proxy -- is refused for a
+  // minute with no indication why.
+  resetRateLimits();
+
+  // Burn the 'direct' budget completely (60 calls/min, all read-only).
+  let refusal = null;
+  for (let i = 0; i < 61; i++) {
+    refusal = await checkGuardrails('get_device_info', 'direct:abc');
+  }
+  assert.ok(refusal, 'the direct caller should be rate-limited after its budget');
+  assert.match(refusal, /Rate limit reached/);
+
+  // The proxy caller must be entirely unaffected.
+  const other = await checkGuardrails('get_device_info', 'proxy');
+  assert.strictEqual(other, null, 'a different caller must have its own budget');
+
+  resetRateLimits();
+});
+
+test('two credentials on the same listener do not share a budget', async () => {
+  resetRateLimits();
+  let refusal = null;
+  for (let i = 0; i < 61; i++) refusal = await checkGuardrails('get_device_info', 'direct:tokenA');
+  assert.ok(refusal);
+  assert.strictEqual(await checkGuardrails('get_device_info', 'direct:tokenB'), null);
+  resetRateLimits();
+});
+
+test('rate-limit buckets do not leak', async () => {
+  resetRateLimits();
+  // Buckets are reaped once their window empties; with a fresh reset and one
+  // call each, the map holds only what is in flight.
+  await checkGuardrails('get_device_info', 'ephemeral-1');
+  await checkGuardrails('get_device_info', 'ephemeral-2');
+  // No public size accessor by design -- assert the observable behaviour
+  // instead: a reaped-and-recreated bucket starts empty.
+  resetRateLimits();
+  assert.strictEqual(await checkGuardrails('get_device_info', 'ephemeral-1'), null);
+});

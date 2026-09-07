@@ -4,7 +4,7 @@
     "setup": {
       "appName": "needle_mcp",
       "friendlyName": "EdgeMCP for Axis",
-      "vendor": "Pavel Kotyza",
+      "vendor": "kotyza@gmail.com",
       "vendorId": "19f191bb41",
       "version": "1.17.0",
       "architecture": "aarch64",

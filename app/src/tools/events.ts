@@ -1,5 +1,5 @@
 // Events & analytics tools.
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { guard, jsonResult } from './util';
 import { parseAppList } from './apps';

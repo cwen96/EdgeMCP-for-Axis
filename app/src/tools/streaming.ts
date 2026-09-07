@@ -5,7 +5,7 @@
 // external player/client rather than fetching the stream themselves (the one
 // exception, a single JPEG frame, is `take_snapshot` in imaging.ts).
 import { z } from 'zod';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { vapix } from '../vapix';
 import { loadSettings } from '../settings';
 import { guard, jsonResult, parseParamResponse, ToolResult } from './util';
