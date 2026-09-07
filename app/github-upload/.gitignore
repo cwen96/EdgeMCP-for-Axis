@@ -1,7 +1,0 @@
-node_modules/
-dist/
-localdata/
-bin/*.gz
-*.log
-.DS_Store
-*.eap

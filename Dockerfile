@@ -59,7 +59,13 @@ RUN ls -la bin/ 2>/dev/null || true; \
     fi
 
 # Production deps + compile TypeScript -> dist/
-RUN npm install && npm run build && npm prune --omit=dev
+#
+# `npm ci`, not `npm install`: ci installs EXACTLY what package-lock.json says
+# and fails if the lock and package.json disagree. `npm install` re-resolves,
+# so two builds of the same commit could put different dependency versions on
+# a camera — and a camera is not something you roll back casually. Every
+# dependency is pinned to an exact version for the same reason.
+RUN npm ci && npm run build && npm prune --omit=dev
 
 # GOTCHA #1: sourcing environment-setup* exports its own ARCH (e.g. "arm64"),
 # clobbering the build arg. Capture TARGET_ARCH BEFORE sourcing and key off it.

@@ -36,3 +36,4 @@ Needle
 app/.migration-backup/
 .gitjunk/
 .git-commit-msg.txt
+_to_delete/

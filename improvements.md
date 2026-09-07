@@ -78,9 +78,9 @@ The July spec made the protocol stateless the way you already run it — but it 
 
 **P3.1 Node 20 is EOL (30 Apr 2026).**  `Dockerfile` `ARG NODE_VERSION=20.11.0` — also 20.11 is far behind 20.x security patches. Move to **Node 24 LTS** (glibc ≥ 2.28 — fine on AXIS OS 12/13). Node 24 also makes `closeAllConnections()` a typed method (`bootstrap.ts` casts around it).
 
-**P3.2 `package.json` says `^1.12.0`, lock says 1.29.0.**  Pin exact versions in a camera package — you cannot roll a camera fleet back with `npm ci`. Same for `express` (4.22.2; Express 5 is current, not urgent) and `ws`.
+**P3.2 `package.json` says `^1.12.0`, lock says 1.29.0.** — ✅ DONE (2026-09-07). Every dependency pinned exact, and the Dockerfile now runs `npm ci` rather than `npm install`.  Was:  Pin exact versions in a camera package — you cannot roll a camera fleet back with `npm ci`. Same for `express` (4.22.2; Express 5 is current, not urgent) and `ws`.
 
-**P3.3 `app/github-upload/` is a stale full copy of `src/`.**  Anything you fix in `src/` is not fixed there. Delete it and let `release.sh` produce the publishable tree.
+**P3.3 `app/github-upload/` is a stale full copy of `src/`.** — ✅ DONE (2026-09-07). Moved to `_to_delete/`; nothing referenced it.  Was:  Anything you fix in `src/` is not fixed there. Delete it and let `release.sh` produce the publishable tree.
 
 **P3.4 Loose files in the project root:** empty `1.11.0`, `Needle` (177 bytes), `*.eap copy`, `.devloop-stash/`, `.release-stash/`, and eleven `.eap` builds totalling ~500 MB. `.gitignore` already excludes `*.eap`; move the kept ones into `releases/` as the ignore rule expects.
 
@@ -352,6 +352,29 @@ It also confirms the pieces only a real modern client exercises: the `subscripti
 ### Unrelated observation to chase separately
 
 The settings page reports: *"the camera did not forward needle_voice.cgi — this build predates it, or the entry is missing from manifest.json (reverseProxy)"*. The entry **is** present — the shipped manifest carries all 13 `reverseProxy` paths including `needle_voice.cgi`, verified by unpacking the `.eap`. Since `mcp`, `status.cgi`, `settings.cgi`, `log.cgi` and `/speech/` all forward correctly, this is not a wholesale reverse-proxy failure from the schema-v2 migration. Most likely AXIS OS registers proxy paths at install time and this one needs a reinstall or reboot to appear. Worth confirming, but it is a Needle voice feature and not part of this migration.
+
+## Reproducible builds + cleanup (2026-09-07)
+
+**P3.2 was worse than "loose version ranges".** Every dependency was a `^` range *and* the Dockerfile ran `npm install`, which re-resolves. Two builds of the same commit could therefore put different dependency versions onto a camera — and a camera is not a thing you roll back casually. It had already drifted: `express` was specified `^4.19.2` and installed **4.22.2**.
+
+Fixed both halves, because either alone is insufficient:
+
+- All 11 dependencies pinned to the exact versions that were verified on the Q1656 — not to the newest available, to what actually ran.
+- `Dockerfile`: `npm install` → **`npm ci`**, which installs exactly the lockfile and *fails* if lock and `package.json` disagree, rather than quietly resolving something else.
+
+Verified by re-running the whole production path with the new setup — `npm ci && npm run build && npm prune --omit=dev`, then booting the pruned tree: 232 tools served. Suite still 44/44.
+
+**P3.3** — `app/github-upload/` (57 files, 612 KB) moved to `_to_delete/`. It was a divergent copy of `src/` that nothing referenced. Its original purpose is now definitively gone: the GitHub repo turned out to have been populated by hand through the web UI (every commit is "Add files via upload", at v1.4.0 / schema 1.7.4 / appName `axis_mcp`), and the project now has real git history instead. `device_bash` cannot delete, so `rm -rf _to_delete` yourself.
+
+### Reconsidered: P2.4's `outputSchema` half is not obviously worth doing
+
+The review recommended `outputSchema` on the high-traffic read tools. Looking at what it costs: a tool declaring `outputSchema` must return `structuredContent`, and the spec says it **SHOULD also** return the same JSON as a text block for backwards compatibility. So every result carries the payload twice.
+
+That directly opposes the other half of P2.4, which just removed 24 % of result size by dropping pretty-printing. Doubling results for ten tools to save clients a `JSON.parse` is a poor trade on a device where the tool list already costs ~44 000 tokens. Worth doing only if a client materially benefits from typed binding — which no client in use here currently does. Left undone deliberately rather than by omission.
+
+### Not done: Node 20 → 24 (P3.1)
+
+Still worth doing — Node 20 reached end of life in April 2026, so the bundled runtime carries unpatched CVEs. Node 24 needs glibc ≥ 2.28 and kernel ≥ 4.18 on arm64, and the Dockerfile already notes AXIS OS 11/12 satisfies the glibc requirement. Blocked only on pinning an exact patch version: `nodejs.org` is blocked by the egress proxy from the review environment, and guessing a version string would fail the build at `wget`. Pick the current 24.x LTS, set `ARG NODE_VERSION`, and build — on its own, not alongside anything else.
 
 ## Suggested order
 
