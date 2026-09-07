@@ -1,0 +1,1 @@
+{"ok":true,"input":"switch relay 1 off","steps":[{"tool":"set_relay","arguments":{"port":1,"state":"off"},"confidence":0.8028,"reasoning":null,"executed":true,"result":{"ok":true,"form":"symbol","action":"1:\\","status":200}}],"noAction":false,"ms":7708,"decodeTps":40.1,"peakRamMb":24.8}

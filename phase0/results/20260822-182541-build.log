@@ -1,0 +1,339 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.21kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 ...
+
+#3 [auth] axisecp/acap-native-sdk:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 DONE 1.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 608B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 resolve docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.20MB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/8] WORKDIR /opt/app
+#7 CACHED
+
+#8 [3/8] RUN apt-get update && apt-get install -y curl wget xz-utils jq &&     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - &&     apt-get install -y nodejs &&     mkdir -p bin &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-arm64.tar.xz &&     tar -xf node-v20.11.0-linux-arm64.tar.xz &&     cp node-v20.11.0-linux-arm64/bin/node bin/node-arm64 &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-armv7l.tar.xz &&     tar -xf node-v20.11.0-linux-armv7l.tar.xz &&     cp node-v20.11.0-linux-armv7l/bin/node bin/node-armhf &&     rm -rf node-v20.11.0-linux-*
+#8 CACHED
+
+#9 [4/8] COPY app/ /opt/app/
+#9 DONE 0.3s
+
+#10 [5/8] RUN ls -la bin/ 2>/dev/null || true;     if [ ! -f bin/needle-arm64 ] && [ ! -f bin/needle-armhf ]; then       echo "WARNING: no Needle engine in app/bin — building without it." >&2;       echo "         run: sh fetch-needle.sh arm64   (Needle features stay disabled)" >&2;     else       echo "Needle engine present: $(ls -la bin/needle-* | tr -s ' ')";     fi
+#10 0.156 total 177500
+#10 0.156 drwxr-xr-x 1 root root     4096 Aug 22 16:25 .
+#10 0.156 drwxr-xr-x 1 root root     4096 Aug 22 16:25 ..
+#10 0.156 -rwxr-xr-x 1 root root 95961192 Aug 22 02:19 node-arm64
+#10 0.156 -rwxr-xr-x 1 root root 85776100 Aug 22 02:19 node-armhf
+#10 0.158 WARNING: no Needle engine in app/bin — building without it.
+#10 0.158          run: sh fetch-needle.sh arm64   (Needle features stay disabled)
+#10 DONE 0.2s
+
+#11 [6/8] RUN npm install && npm run build && npm prune --omit=dev
+#11 2.245 
+#11 2.245 added 139 packages, and audited 140 packages in 2s
+#11 2.245 
+#11 2.245 33 packages are looking for funding
+#11 2.245   run `npm fund` for details
+#11 2.250 
+#11 2.250 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 2.250 
+#11 2.250 To address all issues, run:
+#11 2.250   npm audit fix
+#11 2.250 
+#11 2.250 Run `npm audit` for details.
+#11 2.252 npm notice
+#11 2.252 npm notice New major version of npm available! 10.8.2 -> 12.0.2
+#11 2.252 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#11 2.252 npm notice To update run: npm install -g npm@12.0.2
+#11 2.252 npm notice
+#11 2.593 
+#11 2.593 > needle-mcp@1.18.0 build
+#11 2.593 > tsc
+#11 2.593 
+#11 8.411 
+#11 8.411 up to date, audited 125 packages in 727ms
+#11 8.411 
+#11 8.411 33 packages are looking for funding
+#11 8.411   run `npm fund` for details
+#11 8.418 
+#11 8.418 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 8.418 
+#11 8.418 To address all issues, run:
+#11 8.418   npm audit fix
+#11 8.418 
+#11 8.418 Run `npm audit` for details.
+#11 DONE 8.5s
+
+#12 [7/8] RUN TARGET_ARCH="aarch64" &&     . /opt/axis/acapsdk/environment-setup* &&     echo "Build TARGET_ARCH=[$TARGET_ARCH]" &&     case "$TARGET_ARCH" in       aarch64) rm -f bin/node-armhf bin/needle-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;;       armv7hf) rm -f bin/node-arm64 bin/needle-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;;       *) echo "Unknown TARGET_ARCH=[$TARGET_ARCH]" >&2; exit 1 ;;     esac &&     sed -i "s/"architecture": "[^"]*"/"architecture": "$TARGET_ARCH"/" manifest.json &&     chmod +x needle_mcp 2>/dev/null;     echo "=== active manifest.json ===" && cat manifest.json
+#12 0.106 Build TARGET_ARCH=[aarch64]
+#12 0.278 === active manifest.json ===
+#12 0.286 {
+#12 0.286   "schemaVersion": "1.7.4",
+#12 0.286   "acapPackageConf": {
+#12 0.286     "setup": {
+#12 0.286       "appName": "needle_mcp",
+#12 0.286       "friendlyName": "Needle Agentic LLM MCP",
+#12 0.286       "vendor": "Pavel Kotyza",
+#12 0.286       "version": "1.18.0",
+#12 0.286       "architecture": "aarch64",
+#12 0.286       "runMode": "respawn"
+#12 0.286     },
+#12 0.286     "configuration": {
+#12 0.286       "settingPage": "index.html",
+#12 0.286       "reverseProxy": [
+#12 0.286         {
+#12 0.286           "apiPath": "mcp",
+#12 0.286           "target": "http://localhost:32554/mcp",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "status.cgi",
+#12 0.286           "target": "http://localhost:32554/status.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "settings.cgi",
+#12 0.286           "target": "http://localhost:32554/settings.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "log.cgi",
+#12 0.286           "target": "http://localhost:32554/log.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle.cgi",
+#12 0.286           "target": "http://localhost:32554/needle.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_ask.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_ask.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_selftest.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_selftest.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_events.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_events.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_overlay.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_overlay.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_speech.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_speech.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_voice.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_voice.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "speech",
+#12 0.286           "target": "http://localhost:32554/speech",
+#12 0.286           "access": "admin"
+#12 0.286         },
+#12 0.286         {
+#12 0.286           "apiPath": "needle_engine.cgi",
+#12 0.286           "target": "http://localhost:32554/needle_engine.cgi",
+#12 0.286           "access": "admin"
+#12 0.286         }
+#12 0.286       ]
+#12 0.286     }
+#12 0.286   }
+#12 0.286 }
+#12 DONE 0.4s
+
+#13 [8/8] RUN . /opt/axis/acapsdk/environment-setup* &&     grep architecture manifest.json &&     acap-build . -a dist -a bin -a node_modules -a package.json -a THIRD_PARTY_NOTICES.md &&     echo "=== built .eap ===" && ls -la *.eap &&     tar tzf *.eap 2>/dev/null | sed -n '1,40p'
+#13 0.121       "architecture": "aarch64",
+#13 0.339 ===== ACAP application build tool =====
+#13 0.339 
+#13 0.339 ### Validation and file preparation
+#13 0.339 * Generate package.conf from manifest file
+#13 0.459 * Check architecture in manifest file
+#13 0.460 * Validate manifest file to schema
+#13 0.466 
+#13 0.466 ### Build application
+#13 0.466 * Call make
+#13 0.490 make -C third_party/event-engine
+#13 0.513 make[1]: Entering directory '/opt/app/third_party/event-engine'
+#13 0.566 aarch64-linux-gnu-gcc  -mcpu=cortex-a53+crc+crypto -mbranch-protection=standard -fstack-protector-strong  -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/opt/axis/acapsdk/sysroots/aarch64 -L/opt/axis/acapsdk/sysroots/aarch64/usr/lib  -O2 -g  -pipe -I/opt/axis/acapsdk/sysroots/aarch64/usr/include/glib-2.0 -I/opt/axis/acapsdk/sysroots/aarch64/usr/lib/glib-2.0/include -I/opt/axis/acapsdk/sysroots/aarch64/usr/include -pthread  -fstack-protector-strong -D_FORTIFY_SOURCE=2 -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_66 -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_66 -Wl,-O1 -Wl,--hash-style=gnu -Wl,--as-needed  -Wl,-z,relro,-z,now -Wl,--disable-new-dtags -Wl,-z,relro,-z,now main.c ACAP.c cJSON.c engine/rule_engine.c engine/triggers.c engine/conditions.c engine/actions.c engine/scheduler.c engine/variables.c engine/event_log.c engine/mqtt_client.c engine/alert_stream.c engine/modbus_pool.c -L/opt/axis/acapsdk/sysroots/aarch64/usr/lib -lgio-2.0 -lgobject-2.0 -lglib-2.0 -laxevent -lfcgi  -s -lm -ldl -laxparameter -lfcgi -lcurl -lpthread -lssl -lcrypto -o acap_event_engine
+#13 4.513 engine/rule_engine.c: In function ‘on_trigger_fired’:
+#13 4.514 engine/rule_engine.c:277:62: warning: ‘%s’ directive output may be truncated writing up to 102399 bytes into a region of size 37 [-Wformat-truncation=]
+#13 4.514   277 |     char rid_copy[37]; snprintf(rid_copy, sizeof(rid_copy), "%s", r->id);
+#13 4.514       |                                                              ^~
+#13 4.515 In file included from /usr/aarch64-linux-gnu/include/stdio.h:980,
+#13 4.515                  from engine/rule_engine.c:1:
+#13 4.515 In function ‘snprintf’,
+#13 4.515     inlined from ‘on_trigger_fired’ at engine/rule_engine.c:277:24:
+#13 4.515 /usr/aarch64-linux-gnu/include/bits/stdio2.h:54:10: note: ‘__builtin_snprintf’ output between 1 and 102400 bytes into a destination of size 37
+#13 4.515    54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+#13 4.515       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.515    55 |                                    __glibc_objsize (__s), __fmt,
+#13 4.515       |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.515    56 |                                    __va_arg_pack ());
+#13 4.515       |                                    ~~~~~~~~~~~~~~~~~
+#13 4.681 engine/rule_engine.c: In function ‘RuleEngine_Tick’:
+#13 4.681 engine/rule_engine.c:647:55: warning: ‘%s’ directive output may be truncated writing up to 102399 bytes into a region of size 37 [-Wformat-truncation=]
+#13 4.681   647 |             snprintf(refire_ids[refire_count++], 37, "%s", r->id);
+#13 4.681       |                                                       ^~
+#13 4.681 In function ‘snprintf’,
+#13 4.681     inlined from ‘RuleEngine_Tick’ at engine/rule_engine.c:647:13:
+#13 4.681 /usr/aarch64-linux-gnu/include/bits/stdio2.h:54:10: note: ‘__builtin_snprintf’ output between 1 and 102400 bytes into a destination of size 37
+#13 4.681    54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+#13 4.681       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.681    55 |                                    __glibc_objsize (__s), __fmt,
+#13 4.681       |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.681    56 |                                    __va_arg_pack ());
+#13 4.681       |                                    ~~~~~~~~~~~~~~~~~
+#13 4.693 engine/rule_engine.c: In function ‘RuleEngine_Fire’:
+#13 4.693 engine/rule_engine.c:669:47: warning: ‘%s’ directive output may be truncated writing up to 102399 bytes into a region of size 37 [-Wformat-truncation=]
+#13 4.693   669 |     char rid[37]; snprintf(rid, sizeof(rid), "%s", r->id);
+#13 4.693       |                                               ^~
+#13 4.693 In function ‘snprintf’,
+#13 4.693     inlined from ‘RuleEngine_Fire’ at engine/rule_engine.c:669:19:
+#13 4.693 /usr/aarch64-linux-gnu/include/bits/stdio2.h:54:10: note: ‘__builtin_snprintf’ output between 1 and 102400 bytes into a destination of size 37
+#13 4.693    54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+#13 4.693       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.693    55 |                                    __glibc_objsize (__s), __fmt,
+#13 4.693       |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 4.693    56 |                                    __va_arg_pack ());
+#13 4.693       |                                    ~~~~~~~~~~~~~~~~~
+#13 7.353 engine/actions.c: In function ‘while_active_undo’:
+#13 7.355 engine/actions.c:201:47: warning: ‘%d’ directive output may be truncated writing between 1 and 11 bytes into a region of size 8 [-Wformat-truncation=]
+#13 7.355   201 |         snprintf(port_str, sizeof(port_str), "%d", e->io_port - 1);
+#13 7.355       |                                               ^~
+#13 7.355 engine/actions.c:201:46: note: directive argument in the range [-2147483648, 2147483646]
+#13 7.355   201 |         snprintf(port_str, sizeof(port_str), "%d", e->io_port - 1);
+#13 7.355       |                                              ^~~~
+#13 7.355 In file included from /usr/aarch64-linux-gnu/include/stdio.h:980,
+#13 7.355                  from engine/actions.c:1:
+#13 7.355 In function ‘snprintf’,
+#13 7.355     inlined from ‘while_active_undo’ at engine/actions.c:201:9:
+#13 7.355 /usr/aarch64-linux-gnu/include/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output between 2 and 12 bytes into a destination of size 8
+#13 7.355    54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+#13 7.355       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 7.355    55 |                                    __glibc_objsize (__s), __fmt,
+#13 7.355       |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 7.355    56 |                                    __va_arg_pack ());
+#13 7.355       |                                    ~~~~~~~~~~~~~~~~~
+#13 7.646 engine/actions.c: In function ‘action_io_output’:
+#13 7.646 engine/actions.c:1673:43: warning: ‘%d’ directive output may be truncated writing between 1 and 11 bytes into a region of size 8 [-Wformat-truncation=]
+#13 7.646  1673 |     snprintf(port_str, sizeof(port_str), "%d", port - 1);
+#13 7.646       |                                           ^~
+#13 7.646 engine/actions.c:1673:42: note: directive argument in the range [-2147483648, 2147483646]
+#13 7.646  1673 |     snprintf(port_str, sizeof(port_str), "%d", port - 1);
+#13 7.646       |                                          ^~~~
+#13 7.646 In function ‘snprintf’,
+#13 7.646     inlined from ‘action_io_output’ at engine/actions.c:1673:5:
+#13 7.646 /usr/aarch64-linux-gnu/include/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output between 2 and 12 bytes into a destination of size 8
+#13 7.646    54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+#13 7.646       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 7.646    55 |                                    __glibc_objsize (__s), __fmt,
+#13 7.646       |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 7.646    56 |                                    __va_arg_pack ());
+#13 7.646       |                                    ~~~~~~~~~~~~~~~~~
+#13 10.22 engine/mqtt_client.c: In function ‘MQTT_Cleanup’:
+#13 10.23 engine/mqtt_client.c:685:5: warning: ignoring return value of ‘write’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+#13 10.23   685 |     write(shutdown_pipe[1], &sig, 1);
+#13 10.23       |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 12.11 make[1]: Leaving directory '/opt/app/third_party/event-engine'
+#13 12.11 mkdir -p bin
+#13 12.12 cp third_party/event-engine/acap_event_engine bin/event-engine
+#13 12.14 
+#13 12.14 ### Create package
+#13 12.14 * Call eap-create.sh to package application
+#13 12.20 
+#13 12.20 Reading local package.conf... ok
+#13 13.19 Info: Created an empty param.conf
+#13 13.19 Saving Package config: 'package.conf'...ok
+#13 13.27 Creating Package: 'Needle_Agentic_LLM_MCP_1_18_0_aarch64.eap'... ok
+#13 19.99 Copying LICENSE file... ok
+#13 20.00 
+#13 20.00 To install and run the package, you can use a browser and surf to the following page,
+#13 20.00 (replace axis_device_ip with the IP number of your Axis video product)
+#13 20.00 
+#13 20.00 http://axis_device_ip/#settings/apps
+#13 20.00 
+#13 20.00 Or simply use the script and type
+#13 20.00 eap-install.sh install
+#13 20.00 
+#13 20.03 === built .eap ===
+#13 20.04 -rw-r--r-- 1 root root 34815712 Aug 22 16:26 Needle_Agentic_LLM_MCP_1_18_0_aarch64.eap
+#13 20.59 needle_mcp
+#13 20.59 package.conf
+#13 20.59 param.conf
+#13 20.59 LICENSE
+#13 20.59 manifest.json
+#13 20.59 dist/
+#13 20.59 dist/bootstrap.js
+#13 20.59 dist/guardrails.js
+#13 20.59 dist/logbuf.js
+#13 20.59 dist/mcpServer.js
+#13 20.59 dist/needle/
+#13 20.59 dist/needle/agent.js
+#13 20.59 dist/needle/analytics.js
+#13 20.59 dist/needle/aoaState.js
+#13 20.59 dist/needle/assets.js
+#13 20.59 dist/needle/camoverlay.js
+#13 20.59 dist/needle/counting.js
+#13 20.59 dist/needle/engine.js
+#13 20.59 dist/needle/eventWatch.js
+#13 20.59 dist/needle/events.js
+#13 20.59 dist/needle/hardware.js
+#13 20.59 dist/needle/index.js
+#13 20.59 dist/needle/paths.js
+#13 20.59 dist/needle/presets.js
+#13 20.59 dist/needle/profiles.js
+#13 20.59 dist/needle/queries.js
+#13 20.59 dist/needle/reply.js
+#13 20.59 dist/needle/selftest.js
+#13 20.59 dist/needle/speechAssets.js
+#13 20.59 dist/needle/toolBridge.js
+#13 20.59 dist/settings.js
+#13 20.59 dist/tools/
+#13 20.59 dist/tools/aoa.js
+#13 20.59 dist/tools/apps.js
+#13 20.59 dist/tools/audio.js
+#13 20.59 dist/tools/camoverlay.js
+#13 20.59 dist/tools/camstreamer.js
+#13 20.59 dist/tools/camswitcher.js
+#13 20.59 dist/tools/controlCgiAcapFactory.js
+#13 20.59 dist/tools/dataHub.js
+#13 DONE 20.6s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.6s done
+#14 exporting manifest sha256:05f41403242aa287760fb95bea1924fc77a305238904b6cac6efb416432ff330 done
+#14 exporting config sha256:084f632c53ddc0d3ea4b32f90e01debeeff2d8edca6ba780ecb3e4e93d680abe done
+#14 exporting attestation manifest sha256:e9b231e6d6353f03bd282e16f11165eaf900c418e583b7c15195141ce64762c7 done
+#14 exporting manifest list sha256:b2b83fb1c61cfb5c8e616232efc4f5704da96ffc541e45c1cbb530955c25f12f done
+#14 naming to docker.io/library/needle_mcp:arm64 done
+#14 unpacking to docker.io/library/needle_mcp:arm64
+#14 unpacking to docker.io/library/needle_mcp:arm64 0.5s done
+#14 DONE 2.2s

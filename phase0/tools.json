@@ -1,0 +1,46 @@
+[
+  {
+    "name": "goto_preset",
+    "description": "Aim the camera at a saved preset position.",
+    "parameters": {
+      "type": "object",
+      "properties": { "preset": { "type": "string", "description": "preset name or number" } },
+      "required": ["preset"]
+    }
+  },
+  {
+    "name": "pan_tilt",
+    "description": "Nudge the camera in a direction.",
+    "parameters": {
+      "type": "object",
+      "properties": { "direction": { "type": "string", "enum": ["left", "right", "up", "down", "home"] } },
+      "required": ["direction"]
+    }
+  },
+  {
+    "name": "set_ir_light",
+    "description": "Set IR illuminator brightness in percent.",
+    "parameters": {
+      "type": "object",
+      "properties": { "intensity": { "type": "integer", "minimum": 0, "maximum": 100 } },
+      "required": ["intensity"]
+    }
+  },
+  {
+    "name": "set_relay",
+    "description": "Switch an output relay on or off.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "state": { "type": "string", "enum": ["on", "off"] }
+      },
+      "required": ["port", "state"]
+    }
+  },
+  {
+    "name": "start_recording",
+    "description": "Start recording to the SD card.",
+    "parameters": { "type": "object", "properties": {} }
+  }
+]

@@ -1,0 +1,25 @@
+# Keep the build context small. It was 670 MB, which is minutes of copying on
+# every build — almost all of it things the image never needs.
+#
+# NOTE: app/ is deliberately NOT excluded, including app/html/vendor (the
+# offline speech bundle) and app/bin (the engine), because those belong in the
+# package when present. release.sh moves them aside when it wants a lean build.
+.git
+.gitignore
+*.eap
+*.eap.sha256
+build-arm64
+build-armhf
+build-*
+releases
+dist
+phase0
+.release-stash
+docs
+camscripter
+*.md
+.DS_Store
+**/.DS_Store
+app/node_modules
+app/dist
+app/localdata

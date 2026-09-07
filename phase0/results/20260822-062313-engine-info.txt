@@ -1,0 +1,3 @@
+app/bin/needle-arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 2.0.0, stripped
+size: 14815112
+a75c4b37c7d04a62e0010d99b78063f6814f2c1208b26875fa2a1eac8bf3b992  app/bin/needle-arm64

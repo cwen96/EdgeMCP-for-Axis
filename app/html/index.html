@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeMCP for Axis</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --text: #1a1d21;
+      --muted: #5c6470;
+      --border: #d9dde3;
+      --accent: #0b6bcb;
+      --accent-text: #ffffff;
+      --ok: #1a7f37;
+      --err: #c81e1e;
+      --code-bg: #f0f2f5;
+    }
+    [data-theme="dark"] {
+      --bg: #14171c;
+      --panel: #1e232b;
+      --text: #e6e9ee;
+      --muted: #9aa4b2;
+      --border: #2c333d;
+      --accent: #4c9aff;
+      --accent-text: #0b0d10;
+      --ok: #4ade80;
+      --err: #f87171;
+      --code-bg: #12151a;
+    }
+
+    /* Download progress. A determinate bar when the byte total is known, and a
+       moving stripe when it is not — an empty bar sitting at zero for a minute
+       reads as a hang, which is exactly the wrong thing to say about a download
+       that is working. */
+    .bar {
+      height: 8px; border-radius: 999px; background: var(--code-bg);
+      border: 1px solid var(--border); overflow: hidden; margin: 8px 0 4px;
+    }
+    .bar > i {
+      display: block; height: 100%; width: 0;
+      background: var(--accent); border-radius: 999px;
+      transition: width .4s ease;
+    }
+    .bar.indeterminate > i {
+      width: 35%; background: linear-gradient(90deg,
+        transparent, var(--accent), transparent);
+      animation: slide 1.4s linear infinite; transition: none;
+    }
+    @keyframes slide {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(300%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar.indeterminate > i { animation: none; width: 100%; opacity: .35; }
+    }
+    .barMeta {
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; gap: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .col { display: flex; flex-direction: column; gap: 18px; }
+    /* Make each column's last card grow so both columns end on the same line. */
+    .col > .card:last-child { flex: 1 1 auto; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .col > .card:last-child { flex: 0 0 auto; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    label { display: block; font-size: .88rem; margin: 12px 0 4px; color: var(--muted); }
+    input[type=text], input[type=password], input[type=number] {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px;
+      background: var(--bg); color: var(--text); font-size: .95rem;
+    }
+    .row { display: flex; gap: 14px; }
+    .row > div { flex: 1; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+    .check input { width: auto; }
+    button {
+      background: var(--accent); color: var(--accent-text); border: none; border-radius: 7px;
+      padding: 10px 18px; font-size: .95rem; font-weight: 600; cursor: pointer; margin-top: 16px;
+    }
+    button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    button:disabled { opacity: .5; cursor: default; }
+    .theme-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 12px; margin: 0; border-radius: 999px; font-weight: 500; }
+    /* align-items: center vertically centred the dot against the whole wrapped
+       paragraph, so a two-line status put its dot beside the second line and
+       read as a bullet belonging to the wrong sentence. Pin it to the first
+       line instead. */
+    .status-line { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; font-size: .95rem; }
+    .status-line > span:last-child { min-width: 0; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--muted);
+      flex: none; margin-top: .42em;
+    }
+    .dot.ok { background: var(--ok); } .dot.err { background: var(--err); }
+    code, pre { background: var(--code-bg); border-radius: 6px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    code { padding: 2px 6px; font-size: .85rem; }
+    pre { padding: 12px; overflow: auto; font-size: .8rem; max-height: 280px; }
+    .url { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: .85rem; }
+    .toast { margin-top: 12px; font-size: .9rem; }
+    .btn-link {
+      display: inline-block; padding: 9px 16px; border-radius: 8px;
+      background: var(--accent); color: var(--accent-text);
+      text-decoration: none; font-size: .9rem; font-weight: 500;
+    }
+    .btn-link:hover { filter: brightness(1.08); }
+    .toast.ok { color: var(--ok); } .toast.err { color: var(--err); }
+
+    /* ---- Live Log + ASCII panel ---- */
+    .log-card { margin-top: 18px; }
+    .log-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .log-head h2 { margin: 0; }
+    .log-controls { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: .85rem; color: var(--muted); }
+    .log-controls label { margin: 0; display: flex; align-items: center; gap: 6px; }
+    .log-controls button { margin: 0; padding: 5px 12px; font-size: .82rem; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border); font-size: .82rem; font-weight: 600; }
+    .badge .dot { width: 9px; height: 9px; }
+    .badge.on { color: var(--ok); border-color: var(--ok); }
+    .badge.on .dot { background: var(--ok); animation: pulse 1.2s ease-in-out infinite; }
+    .badge.off { color: var(--muted); }
+    @keyframes pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 50% { opacity: .5; box-shadow: 0 0 0 5px rgba(74,222,128,0); } }
+
+    .log-body { display: flex; gap: 16px; align-items: stretch; }
+    .ascii { flex: 0 0 300px; background: var(--code-bg); border-radius: 8px; padding: 14px 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; line-height: 1.25;
+      white-space: pre; color: var(--muted); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .ascii.on { color: var(--accent); }
+    #logView { flex: 1 1 auto; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; margin: 0;
+      height: 150px; overflow-y: auto; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8rem; }
+    .logline { white-space: pre-wrap; word-break: break-all; padding: 1px 0; color: var(--text); }
+    .logline .t { color: var(--muted); }
+    .logline.mcp { color: var(--accent); }
+    .logline.err { color: var(--err); }
+    @media (max-width: 860px) { .log-body { flex-direction: column; } .ascii { flex: 0 0 auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>EdgeMCP for Axis <span id="appVer" style="font-size:.8rem; font-weight:400; color:var(--muted);"></span></h1>
+      <button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+    </header>
+
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <h2>Status</h2>
+          <div class="status-line"><span id="dotApp" class="dot"></span><span id="appStatus">Checking…</span></div>
+          <div class="status-line"><span id="dotVapix" class="dot"></span><span id="vapixStatus">VAPIX: unknown</span></div>
+          <div id="deviceInfo" class="muted"></div>
+          <button class="secondary" onclick="selfTest()">Run self-test</button>
+        </div>
+
+        <div class="card">
+          <h2>MCP endpoints</h2>
+          <div class="url"><code id="urlProxy"></code></div>
+          <p class="muted">Reverse-proxied path — enforces camera admin (digest) auth.</p>
+          <div class="url"><code id="urlDirect"></code></div>
+          <p class="muted">Direct LAN port — for MCP clients that can't do digest. Optional bearer token.</p>
+          <p class="muted">Add to Claude Code: <code id="claudeCmd"></code></p>
+          <p class="muted">Tag a client for its own logo: append <code>?client=antigravity</code> (or gemini, claude, openai) to the /mcp URL.</p>
+        </div>
+        <div class="card">
+          <h2>Talk to the camera</h2>
+          <p class="muted" style="margin-top:0">A dashboard for asking the camera questions and giving it commands.
+            Anyone on the same network can open it; the camera's own login guards it.</p>
+          <p><a class="btn-link" id="consoleLink" href="console.html" target="_blank" rel="noopener">Open the dashboard</a></p>
+          <div class="url"><code id="urlConsole"></code></div>
+          <p class="muted" style="margin-bottom:0">Typing always works. Speaking needs the offline speech model below —
+            and the microphone is whatever device you open this on, never the camera's.</p>
+        </div>
+        <div class="card">
+          <h2>Needle — on-camera agent</h2>
+          <div class="status-line"><span id="dotNeedle" class="dot"></span><span id="needleStatus">Checking…</span></div>
+          <div id="needleEngines" class="muted"></div>
+
+          <div id="assetPanel" style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:12px">
+            <div class="status-line"><span id="dotEngine" class="dot"></span><span id="engineState">Checking the engine…</span></div>
+            <div id="engineBar" style="display:none">
+              <div class="bar"><i></i></div>
+              <div class="barMeta"><span class="pct"></span><span class="rate"></span></div>
+            </div>
+            <button class="secondary" id="engineBtn" data-action="install" onclick="assetAction('engine')"
+              style="margin-top:6px; display:none">Install the engine</button>
+
+            <div class="status-line" style="margin-top:10px"><span id="dotSpeech" class="dot"></span><span id="speechState">Checking audio commands…</span></div>
+            <div id="speechBar" style="display:none">
+              <div class="bar"><i></i></div>
+              <div class="barMeta"><span class="pct"></span><span class="rate"></span></div>
+            </div>
+            <button class="secondary" id="speechBtn" data-action="install" onclick="assetAction('speech')"
+              style="margin-top:6px; display:none">Enable audio commands</button>
+            <p class="muted" style="margin-bottom:0">Both are downloaded once to internal storage, and then work offline.
+              A build made with fetch-needle.sh / fetch-whisper.sh has them already.</p>
+          </div>
+
+          <label style="display:block; margin-top:12px;">
+            <input type="checkbox" id="needleEnabled" /> Enable the local model
+          </label>
+          <label style="display:block;">
+            <input type="checkbox" id="needleDryRun" /> Dry run — decide but never touch the camera
+          </label>
+          <label style="display:block;">
+            <input type="checkbox" id="needleEventsEnabled" /> React to analytics activity automatically
+            <span class="muted">(polls AOA occupancy and crossing counts; reacts to arrivals, crossings and dwell time)</span>
+          </label>
+
+          <label style="display:block; margin-top:10px;">Object classes to react to (comma separated, blank = all)</label>
+          <input type="text" id="needleTopics" placeholder="car, truck, human" />
+
+          <label style="display:block; margin-top:10px;">Site facts</label>
+          <textarea id="needleContext" rows="2" placeholder="site: loading dock; hours 07:00-19:00; alarm relay 1; preset dock"
+            style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-family:inherit;"></textarea>
+          <p class="muted">Facts, not instructions — the model resolves events against these. Orders placed here are ignored by design.</p>
+
+          <h2 style="margin-top:18px;">Answer on the video (CamOverlay)</h2>
+          <div class="row">
+            <div>
+              <label>Widget</label>
+              <select id="needleOverlayServiceSel" onchange="pickOverlayService(this.value)"
+                style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text);">
+                <option value="">(type an id)</option>
+              </select>
+              <label class="muted" for="needleOverlayService" style="margin-top:6px; display:block;">or type the service id</label>
+              <input type="number" id="needleOverlayService" value="5" min="1" />
+            </div>
+            <div>
+              <label>Field name</label>
+              <input type="text" id="needleOverlayField" value="field1" />
+            </div>
+            <div>
+              <label>Show for (seconds)</label>
+              <input type="number" id="needleOverlayHoldSec" value="3" min="0" max="60" step="0.5" />
+            </div>
+          </div>
+          <label style="display:block; margin-top:8px;">
+            <input type="checkbox" id="needleOverlayEcho" /> Show answers on the video
+          </label>
+          <p class="muted">Applies to <em>Try it</em> above, to the voice console, and — the reason it is a
+            setting rather than a checkbox — to decisions the camera makes on its own from events, where the
+            video is the only place an answer can appear.</p>
+          <p class="muted">Text is written first, then the widget is enabled, then hidden again after the hold.
+            <a href="#" onclick="testOverlay(); return false;">Test it now</a>.</p>
+
+          <div class="row">
+            <div>
+              <label>Poll interval (ms)</label>
+              <input type="number" id="needlePollMs" value="3000" min="1000" max="60000" />
+            </div>
+            <div>
+              <label>Min confidence (0 = off)</label>
+              <input type="number" id="needleMinConfidence" value="0" min="0" max="1" step="0.05" />
+            </div>
+          </div>
+          <p class="muted">Measured on ARTPEC-8, correct calls have scored anywhere from 0.13 to 0.97 — leave the gate off until you have your own numbers.</p>
+          <button onclick="saveNeedle()">Save Needle settings</button>
+
+          <h2 style="margin-top:18px;">Try it</h2>
+          <input type="text" id="needleAsk" placeholder="go to preset dock and start recording" />
+          <div class="row" style="margin-top:8px;">
+            <button class="secondary" onclick="needleRun(true)">Dry run</button>
+            <button onclick="needleRun(false)">Run for real</button>
+            <button class="secondary" id="micBtn" onclick="toggleMic()">🎤 Speak</button>
+          </div>
+          <div class="status-line" style="margin-top:6px">
+            <span id="dotMic" class="dot"></span><span id="micState" class="muted"></span>
+          </div>
+          <label style="display:block; margin-top:4px;">
+            <input type="checkbox" id="speakBack" /> Speak the answer out loud
+          </label>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:4px; flex-wrap:wrap;">
+            <label class="muted" for="voiceSel">Voice</label>
+            <select id="voiceSel" onchange="ttsSetVoice()" style="max-width:260px;"></select>
+            <label class="muted" for="voiceRate">Speed</label>
+            <input type="range" id="voiceRate" min="0.7" max="1.5" step="0.05" value="1.05" />
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:4px; flex-wrap:wrap;">
+            <label class="muted"><input type="checkbox" id="useNeural" disabled onchange="ttsEngineChanged()" />
+              Neural voice (served by the camera — sounds the same on every machine)</label>
+            <select id="neuralVoice" onchange="ttsEngineChanged()">
+              <option value="af_heart">Heart — US</option>
+              <option value="bm_george">George — UK</option>
+            </select>
+          </div>
+          <div class="status-line" style="margin-top:2px">
+            <span class="muted" id="voiceState">Checking…</span>
+            <button class="secondary" id="voiceInstall" data-action="install" onclick="voiceAction()"
+              style="display:none; margin-left:8px;">Enable the neural voice</button>
+          </div>
+          <p class="muted" style="margin-top:2px">The microphone is <em>this device's</em>, never the camera's, and audio is
+            transcribed in this tab by the camera-served model. The voice reading the answer back is your own
+            operating system's — nothing is sent anywhere.</p>
+          <pre id="needleOut" class="muted" style="white-space:pre-wrap; margin-top:10px;"></pre>
+
+          <h2 style="margin-top:18px;">What it decided</h2>
+          <p class="muted" id="decisionsSummary">—</p>
+          <div id="decisions" style="max-height:340px; overflow-y:auto;"></div>
+        </div>
+
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h2>VAPIX credentials</h2>
+          <p class="muted">Admin account the server uses for on-camera API calls.</p>
+          <div class="row">
+            <div>
+              <label for="vapixUser">Username</label>
+              <input type="text" id="vapixUser" autocomplete="username" />
+            </div>
+            <div>
+              <label for="vapixPass">Password</label>
+              <input type="password" id="vapixPass" autocomplete="current-password" placeholder="(unchanged)" />
+            </div>
+          </div>
+          <label for="vapixHost">VAPIX host</label>
+          <input type="text" id="vapixHost" value="127.0.0.1" />
+
+          <h2 style="margin-top:22px">Access level</h2>
+          <p class="muted">What connected AI agents are allowed to do. Guardrails also rate-limit calls (60/min, 20 writes/min) and cap PTZ presets at 20.</p>
+          <select id="accessLevel" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text);">
+            <option value="readonly">Read-only — inspect status, params, snapshots, lists</option>
+            <option value="operate" selected>Operate (default) — + PTZ, focus, overlays, streams, I/O, recordings</option>
+            <option value="full">Full — + reboot, factory default, set_param, control_app</option>
+          </select>
+
+          <h2 style="margin-top:22px">Direct MCP port</h2>
+          <div class="check">
+            <input type="checkbox" id="directPortEnabled" />
+            <label for="directPortEnabled" style="margin:0">Enable direct MCP listener</label>
+          </div>
+          <div class="row">
+            <div>
+              <label for="directPort">Port</label>
+              <input type="number" id="directPort" value="8000" />
+            </div>
+            <div>
+              <label for="bearerToken">Bearer token</label>
+              <input type="password" id="bearerToken" placeholder="(unchanged)" />
+            </div>
+          </div>
+          <p class="muted">Enabling the direct port without a token auto-generates one — it is shown once after saving.</p>
+          <div id="genToken" class="url" style="display:none"><code id="genTokenVal"></code></div>
+
+          <button onclick="save()">Save settings</button>
+          <div id="toast" class="toast"></div>
+          <p class="muted" style="margin-top:8px">Settings apply immediately — the direct MCP listener is started, stopped, or moved live. No app restart needed.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card log-card">
+      <div class="log-head">
+        <h2>Live Log</h2>
+        <span id="llmBadge" class="badge off"><span class="dot"></span><span id="llmText">Waiting for LLM…</span></span>
+        <div class="log-controls">
+          <label>Logo
+            <select id="logoSel" onchange="setLogoOverride(this.value)" style="padding:3px 6px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text);">
+              <option value="">Auto</option>
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="antigravity">Antigravity</option>
+              <option value="openai">OpenAI</option>
+              <option value="generic">Robot</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="logAuto" checked /> Auto-scroll</label>
+          <label><input type="checkbox" id="logPause" /> Pause</label>
+          <button class="secondary" onclick="clearLog()">Clear</button>
+        </div>
+      </div>
+      <div class="log-body">
+        <div id="ascii" class="ascii"></div>
+        <pre id="logView"></pre>
+      </div>
+    </div>
+
+    <footer style="margin-top:18px; text-align:center; font-size:.82rem; color:var(--muted);">
+      <a href="https://github.com/kotyzap/EdgeMCP-for-Axis" target="_blank" rel="noopener">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://kotyzap.github.io/EdgeMCP-for-Axis/" target="_blank" rel="noopener">Project page</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/kotyzap/EdgeMCP-for-Axis/releases" target="_blank" rel="noopener">Releases</a>
+      <div style="margin-top:6px; font-size:.76rem;">AXIS is a trademark of Axis AB. EdgeMCP for Axis is an independent project, not affiliated with or endorsed by Axis Communications.</div>
+    </footer>
+  </div>
+
+  <script src="neural-voice.js"></script>
+<script>
+    // API base detection (skill: web-ui-and-vapix.md portable snippet).
+    // NOTE: under CamScripter the settings page and the dynamic API do NOT share
+    // one base path (unlike the ACAP reverse proxy, where they do):
+    //   ACAP (FW11/12): settingPage AND reverseProxy CGIs both under /local/needle_mcp/*
+    //   CamScripter (FW10): static UI under /local/camscripter/package/needle_mcp/*
+    //                       (served directly from html/, not proxied to this app),
+    //                       but the dynamic API (status.cgi/settings.cgi/log.cgi/mcp)
+    //                       is proxied separately under /local/camscripter/proxy/needle_mcp/*
+    // See: https://support.camstreamer.com/hc/en-us/articles/360010574858
+    const PKG = 'needle_mcp';
+    const isDirectPort = location.port === '32554' || location.port === '8000';
+    let API_PREFIX;
+    if (isDirectPort) {
+      API_PREFIX = '';
+    } else if (location.pathname.indexOf('/local/camscripter/package/') !== -1) {
+      API_PREFIX = '/local/camscripter/proxy/' + PKG;
+    } else {
+      const dir = location.pathname.replace(/\/[^/]*$/, ''); // strip trailing filename
+      API_PREFIX = dir || ('/local/' + PKG);
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      // Persist to settings (best effort).
+      postSettings({ theme: next });
+    }
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function fillUrls() {
+      const host = location.hostname || '<camera-ip>';
+      const dp = document.getElementById('directPort').value || '8000';
+      document.getElementById('urlProxy').textContent = location.origin + API_PREFIX + '/mcp';
+      document.getElementById('urlDirect').textContent = 'http://' + host + ':' + dp + '/mcp';
+      document.getElementById('claudeCmd').textContent =
+        'claude mcp add --transport http axis-q1656 http://' + host + ':' + dp + '/mcp';
+      // Absolute, so it can be read off the screen and typed into a phone on the
+      // same network — which is the whole point of the dashboard.
+      var consoleUrl = location.origin + API_PREFIX + '/console.html';
+      document.getElementById('urlConsole').textContent = consoleUrl;
+      document.getElementById('consoleLink').href = consoleUrl;
+    }
+
+    async function loadStatus() {
+      const dotApp = document.getElementById('dotApp');
+      const appStatus = document.getElementById('appStatus');
+      try {
+        const r = await fetch(API_PREFIX + '/status.cgi', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const s = await r.json();
+        dotApp.className = 'dot ok';
+        appStatus.textContent = 'App running · v' + s.version + (s.configured ? ' · configured' : ' · not configured');
+        // A blank password box means one of two very different things: "a
+        // password is stored, leave this alone" or "nothing is stored, the app
+        // cannot talk to the camera". The box looked identical either way.
+        var pw = document.getElementById('vapixPass');
+        if (pw) pw.placeholder = s.configured ? '(saved — leave blank to keep)' : 'required — none saved yet';
+        document.getElementById('appVer').textContent = 'v' + s.version;
+        renderVapix(s.vapix);
+      } catch (e) {
+        dotApp.className = 'dot err';
+        appStatus.textContent = 'App starting… (' + e.message + ')';
+        setTimeout(loadStatus, 3000);
+      }
+    }
+
+    function renderVapix(v) {
+      const dot = document.getElementById('dotVapix');
+      const st = document.getElementById('vapixStatus');
+      const info = document.getElementById('deviceInfo');
+      if (!v) { dot.className = 'dot'; st.textContent = 'VAPIX: not configured'; info.textContent = ''; return; }
+      if (v.ok) {
+        dot.className = 'dot ok';
+        st.textContent = 'VAPIX: connected';
+        if (v.device) {
+          const d = v.device;
+          info.textContent = [d.ProdNbr, d.SerialNumber, d.Version].filter(Boolean).join(' · ');
+        }
+      } else {
+        dot.className = 'dot err';
+        st.textContent = 'VAPIX: error (' + (v.httpStatus || v.error || '?') + ')';
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        const r = await fetch(API_PREFIX + '/settings.cgi', { cache: 'no-store' });
+        if (!r.ok) return;
+        const s = await r.json();
+        document.getElementById('vapixUser').value = s.vapixUser || '';
+        document.getElementById('vapixHost').value = s.vapixHost || '127.0.0.1';
+        document.getElementById('directPortEnabled').checked = !!s.directPortEnabled;
+        document.getElementById('directPort').value = s.directPort || 8000;
+        document.getElementById('accessLevel').value = s.accessLevel || 'operate';
+        document.getElementById('vapixPass').placeholder = s.hasPassword ? '(unchanged)' : '';
+        document.getElementById('bearerToken').placeholder = s.hasBearerToken ? '(unchanged)' : '';
+        applyTheme(s.theme === 'dark' ? 'dark' : 'light');
+        logoOverride = s.logoOverride || '';
+        const sel = document.getElementById('logoSel');
+        if (sel) sel.value = logoOverride;
+        vendor = computeVendor();
+        fillUrls();
+      } catch (e) { /* ignore */ }
+    }
+
+    // Under CamScripter, the static UI is served directly from the package
+    // (see the /local/camscripter/package/... scheme) and loads instantly --
+    // but the Node backend behind /local/camscripter/proxy/... can take several
+    // seconds to bind after every package (re)start (CamScripter itself polls
+    // the port and logs "Connection refused" during that window). A save fired
+    // right after opening/reloading the page can race that window and get a
+    // network error or a 5xx that has nothing to do with the settings payload
+    // itself. Retry a few times with a short delay before surfacing a real
+    // error, instead of failing hard on the first attempt.
+    const SAVE_RETRY_ATTEMPTS = 4;
+    const SAVE_RETRY_DELAY_MS = 1500;
+
+    function delay(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function postSettings(patch, onRetry) {
+      let lastErr = '';
+      for (let attempt = 1; attempt <= SAVE_RETRY_ATTEMPTS; attempt++) {
+        let r;
+        try {
+          r = await fetch(API_PREFIX + '/settings.cgi', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+          });
+        } catch (e) {
+          lastErr = e.message;
+          if (attempt < SAVE_RETRY_ATTEMPTS) {
+            if (onRetry) onRetry(attempt);
+            await delay(SAVE_RETRY_DELAY_MS);
+            continue;
+          }
+          return { ok: false, status: 0, detail: lastErr };
+        }
+        if (!r.ok && attempt < SAVE_RETRY_ATTEMPTS) {
+          if (onRetry) onRetry(attempt);
+          await delay(SAVE_RETRY_DELAY_MS);
+          continue;
+        }
+        let detail = '';
+        let json = null;
+        try {
+          json = await r.json();
+          if (json && json.error) detail = json.error;
+        } catch (e) { detail = 'HTTP ' + r.status; }
+        return { ok: r.ok, status: r.status, detail, json };
+      }
+      return { ok: false, status: 0, detail: lastErr };
+    }
+
+    async function save() {
+      const patch = {
+        vapixUser: document.getElementById('vapixUser').value,
+        vapixHost: document.getElementById('vapixHost').value,
+        directPortEnabled: document.getElementById('directPortEnabled').checked,
+        directPort: parseInt(document.getElementById('directPort').value, 10) || 8000,
+        accessLevel: document.getElementById('accessLevel').value,
+      };
+      const pass = document.getElementById('vapixPass').value;
+      if (pass) patch.vapixPass = pass;
+      const bt = document.getElementById('bearerToken').value;
+      if (bt) patch.bearerToken = bt;
+
+      const toast = document.getElementById('toast');
+      clearTimeout(toastTimer);
+      toast.className = 'toast';
+      toast.textContent = 'Saving…';
+      try {
+        const res = await postSettings(patch, (attempt) => {
+          toast.textContent = 'App may still be starting up — retrying (' + attempt + '/' + SAVE_RETRY_ATTEMPTS + ')…';
+        });
+        toast.className = 'toast ' + (res.ok ? 'ok' : 'err');
+        // "App is restarting…" was never true — the note right below this button
+        // says settings apply live — and it never cleared, so every save left a
+        // permanent claim that something was still happening. Say what happened
+        // and get out of the way. Failures stay up, because those need reading.
+        toast.textContent = res.ok
+          ? 'Saved.'
+          : 'Save failed (HTTP ' + res.status + ')' + (res.detail ? ': ' + res.detail : '');
+        if (res.ok) {
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.textContent = '';
+            toast.className = 'toast';
+          }, 4000);
+        }
+        if (res.ok) {
+          document.getElementById('vapixPass').value = '';
+          document.getElementById('bearerToken').value = '';
+          if (res.json && res.json.generatedToken) {
+            const box = document.getElementById('genToken');
+            document.getElementById('genTokenVal').textContent =
+              'Bearer token (copy now, shown once): ' + res.json.generatedToken;
+            box.style.display = 'block';
+          }
+          fillUrls();
+          setTimeout(loadStatus, 4000);
+        }
+      } catch (e) {
+        toast.className = 'toast err';
+        toast.textContent = 'Save failed: ' + e.message;
+      }
+    }
+
+    async function selfTest() {
+      document.getElementById('vapixStatus').textContent = 'VAPIX: testing…';
+      await loadStatus();
+    }
+
+    // ---- Live Log + LLM connection animation ----
+    let logSeq = 0;
+    let llmConnected = false;
+
+    function clearLog() {
+      document.getElementById('logView').innerHTML = '';
+    }
+
+    function appendLog(entries) {
+      const v = document.getElementById('logView');
+      const auto = document.getElementById('logAuto').checked;
+      for (const e of entries) {
+        const div = document.createElement('div');
+        let cls = 'logline';
+        if (e.level === 'error') cls += ' err';
+        else if (/^MCP\b/.test(e.msg)) cls += ' mcp';
+        div.className = cls;
+        const t = new Date(e.ts).toLocaleTimeString();
+        div.innerHTML = '<span class="t">' + t + '</span>  ' + escapeHtml(e.msg);
+        v.appendChild(div);
+      }
+      while (v.childElementCount > 500) v.removeChild(v.firstChild);
+      if (auto) v.scrollTop = v.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    }
+
+    let clientName = '';
+    let clientUA = '';
+    let clientTag = '';
+    let vendor = 'idle';
+    let logoOverride = '';
+
+    function computeVendor() {
+      if (logoOverride) return logoOverride;                 // manual dropdown wins
+      if (clientTag && LOGOS[clientTag]) return clientTag;    // explicit ?client= tag (100%)
+      return (clientName || clientUA) ? classifyClient(clientName, clientUA) : 'idle';
+    }
+
+    function setLogoOverride(v) {
+      logoOverride = v;
+      vendor = computeVendor();
+      updateLlmBadge();
+      postSettings({ logoOverride: v });
+    }
+
+    async function pollLog() {
+      if (!document.getElementById('logPause').checked) {
+        try {
+          const r = await fetch(API_PREFIX + '/log.cgi?since=' + logSeq, { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            logSeq = j.lastSeq;
+            if (j.entries && j.entries.length) appendLog(j.entries);
+            llmConnected = j.mcpMsAgo !== null && j.mcpMsAgo < 20000;
+            clientName = j.client || '';
+            clientUA = j.clientUA || '';
+            clientTag = j.clientTag || '';
+            // Keep showing the model's logo once known; only the active/idle
+            // state (badge colour + link animation) follows recent activity.
+            vendor = computeVendor();
+            updateLlmBadge();
+          }
+        } catch (e) { /* ignore */ }
+      }
+      setTimeout(pollLog, 1500);
+    }
+
+    function classifyClient(name, ua) {
+      const s = ((name || '') + ' ' + (ua || '')).toLowerCase();
+      // Antigravity / Gemini checked first: Antigravity may report a model name
+      // like "claude-code" while its User-Agent identifies the IDE.
+      if (/antigravity/.test(s)) return 'antigravity';
+      if (/gemini|google/.test(s)) return 'gemini';
+      if (/claude|anthropic/.test(s)) return 'claude';
+      if (/openai|chatgpt|\bgpt\b|codex/.test(s)) return 'openai';
+      return 'generic';
+    }
+
+    function updateLlmBadge() {
+      const badge = document.getElementById('llmBadge');
+      const text = document.getElementById('llmText');
+      badge.className = 'badge ' + (llmConnected ? 'on' : 'off');
+      const label = LOGOS[vendor] ? LOGOS[vendor].label : 'LLM';
+      if (llmConnected) {
+        text.textContent = label + ' connected' + (clientName ? ' (' + clientName + ')' : '');
+      } else if (logoOverride) {
+        text.textContent = label + ' (forced)';
+      } else if (clientName) {
+        text.textContent = label + ' idle (' + clientName + ')';
+      } else {
+        text.textContent = 'Waiting for LLM…';
+      }
+      // Tooltip shows exactly what auto-detect saw, to help tune classification.
+      badge.title = 'detected name: ' + (clientName || '—') + '\nUser-Agent: ' + (clientUA || '—');
+      document.getElementById('ascii').className = 'ascii' + (llmConnected ? ' on' : '');
+    }
+
+    // Per-client ASCII logos. Each frame is 3 short lines (centered at render):
+    // Claude = Anthropic spark/burst, Gemini = four-point star, OpenAI = knot,
+    // generic = robot, idle = sleeping robot.
+    const LOGOS = {
+      claude: { label: 'Claude', frames: [
+        ['\\ | /', '--*--', '/ | \\'],
+        ['. | .', '-(*)-', "' | '"],
+        ['\\ . /', '=<*>=', '/ . \\'],
+      ] },
+      gemini: { label: 'Gemini', frames: [
+        ['/\\', '<>', '\\/'],
+        ['/\\', '<+>', '\\/'],
+        ['/\\', '<*>', '\\/'],
+      ] },
+      antigravity: { label: 'Antigravity', frames: [
+        ['  .  ', ' /^\\ ', '  |  '],
+        [' . . ', ' /^\\ ', '  |  '],
+        ['. . .', ' /^\\ ', '  |  '],
+        [' . . ', ' /^\\ ', '  |  '],
+      ] },
+      openai: { label: 'OpenAI', frames: [
+        [' ___ ', '/ | \\', '\\___/'],
+        [' ___ ', '/ / \\', '\\___/'],
+        [' ___ ', '/ - \\', '\\___/'],
+        [' ___ ', '/ \\ \\', '\\___/'],
+      ] },
+      generic: { label: 'LLM', frames: [
+        ['[o o]', '[ _ ]', '[MCP]'],
+        ['[- -]', '[ _ ]', '[MCP]'],
+      ] },
+      idle: { label: 'LLM', frames: [
+        ['[- -]', '[ _ ]', ' zzz '],
+      ] },
+    };
+
+    function center(s, w) {
+      s = String(s);
+      if (s.length >= w) return s;
+      const left = Math.floor((w - s.length) / 2);
+      return ' '.repeat(left) + s + ' '.repeat(w - s.length - left);
+    }
+
+    let frame = 0;
+    function renderAscii() {
+      frame = (frame + 1) % 100000;
+      const el = document.getElementById('ascii');
+      if (!el) return;
+      const W = 21;
+      const set = LOGOS[vendor] || LOGOS.idle;
+      const lf = set.frames[Math.floor(frame / 4) % set.frames.length];
+      const track = 9;
+      let link;
+      if (llmConnected) {
+        const pos = frame % track;
+        link = Array.from({ length: track }, (_, i) => (i === pos ? '>' : '-')).join('');
+      } else {
+        link = '- - - - -'.padEnd(track, ' ').slice(0, track);
+      }
+      const lines = [
+        ...lf.map((l) => center(l, W)),
+        center(set.label, W),
+        center('MCP ' + link + ' Q1656', W),
+      ];
+      el.textContent = lines.join('\n');
+    }
+
+
+    // ---- Needle ------------------------------------------------------------
+    let needleCfg = {};
+
+    async function loadNeedle() {
+      const dot = document.getElementById('dotNeedle');
+      const txt = document.getElementById('needleStatus');
+      try {
+        const r = await fetch(API_PREFIX + '/needle.cgi', { cache: 'no-store' });
+        // Read as text first. When something upstream answers with an HTML
+        // error page, r.json() throws `Unexpected token '<'` and the real
+        // status code and message are lost — the one thing needed to diagnose
+        // it. Parse ourselves so the failure can be reported honestly.
+        const body = await r.text();
+        let d;
+        try {
+          d = JSON.parse(body);
+        } catch (parseErr) {
+          throw new Error('HTTP ' + r.status + ' — ' + (
+            /^\s*</.test(body)
+              ? 'the camera returned a web page instead of JSON. Check the app log.'
+              : body.slice(0, 160)));
+        }
+        needleCfg = d;
+        document.getElementById('needleEnabled').checked = !!d.enabled;
+        const w = d.watcher || {};
+        document.getElementById('needleEventsEnabled').checked = !!w.enabled;
+        document.getElementById('needleDryRun').checked = !!w.dryRun;
+        document.getElementById('needleTopics').value = (w.topicFilters || []).join(',');
+        document.getElementById('needleContext').value = w.context || '';
+        document.getElementById('needlePollMs').value = w.intervalMs || 3000;
+        document.getElementById('needleMinConfidence').value = w.minConfidence ?? 0;
+        var co = d.camOverlay || {};
+        if (co.serviceId !== undefined) document.getElementById('needleOverlayService').value = co.serviceId;
+        if (co.field) document.getElementById('needleOverlayField').value = co.field;
+        if (co.holdSeconds !== undefined) document.getElementById('needleOverlayHoldSec').value = co.holdSeconds;
+        if (co.echo !== undefined) document.getElementById('needleOverlayEcho').checked = !!co.echo;
+        renderOverlayServices(co);
+
+        if (!d.binary) {
+          dot.className = 'dot err';
+          txt.textContent = 'Engine binary not bundled in this build';
+        } else if (d.enabled) {
+          dot.className = 'dot ok';
+          txt.textContent = 'Enabled' + (w.running ? ' · watching events' : '') + (w.dryRun ? ' · dry run' : '');
+        } else {
+          dot.className = 'dot';
+          txt.textContent = 'Installed, switched off';
+        }
+        renderAssets(d);
+        renderDecisions(d);
+        document.getElementById('needleEngines').textContent =
+          (d.engines || []).map(function (e) {
+            return e.profile + ': ' + e.tools + ' tools, :' + e.port + (e.ready ? ' running' : ' idle');
+          }).join(' · ');
+      } catch (e) {
+        dot.className = 'dot err';
+        txt.textContent = 'Needle status unavailable — ' + e.message;
+        // One transient failure must not leave the card frozen on "Checking…"
+        // forever. Retry, backing off to 30 s, so a download that recovers or
+        // an app that respawns repaints itself without a manual reload.
+        needleRetry = Math.min((needleRetry || 1000) * 2, 30000);
+        clearTimeout(needleRetryTimer);
+        needleRetryTimer = setTimeout(loadNeedle, needleRetry);
+        return;
+      }
+      needleRetry = 1000;
+    }
+    var toastTimer = null;
+    var needleRetry = 1000;
+    var needleRetryTimer = null;
+
+    /**
+     * The overnight soak is only useful if it can be read. Newest first, with
+     * the line the model saw, what it chose, and why it did not run.
+     */
+    function renderDecisions(d) {
+      var list = d.decisions || [];
+      var w = d.watcher || {};
+      var sum = document.getElementById('decisionsSummary');
+      var box = document.getElementById('decisions');
+
+      if (!w.enabled) {
+        sum.textContent = 'The watcher is off. Tick "React to analytics activity" and save.';
+        box.innerHTML = '';
+        return;
+      }
+      var acted = list.filter(function (r) {
+        return (r.outcome && r.outcome.steps || []).some(function (s) { return s.executed; });
+      }).length;
+      var quiet = list.filter(function (r) { return r.outcome && r.outcome.noAction; }).length;
+      sum.textContent = list.length
+        ? list.length + ' decisions · ' + acted + ' acted · ' + quiet + ' correctly did nothing'
+          + (w.dryRun ? ' · dry run, so nothing was executed' : '')
+        : 'Watching. Nothing has changed in the scene yet.';
+
+      box.innerHTML = list.map(function (r) {
+        var o = r.outcome || {};
+        var steps = (o.steps || []).map(function (s) {
+          var conf = (s.confidence === null || s.confidence === undefined)
+            ? '' : ' <span class="muted">(' + Number(s.confidence).toFixed(2) + ')</span>';
+          var how = s.executed ? 'ran' : (s.skipped || 'not run');
+          return '<div style="margin-left:10px"><code>' + esc(s.tool) + '</code> ' + how + conf + '</div>';
+        }).join('');
+        var verdict = o.noAction
+          ? '<div style="margin-left:10px" class="muted">no action needed</div>'
+          : steps;
+        return '<div style="border-left:3px solid var(--border); padding:2px 0 2px 10px; margin:9px 0">'
+          + '<div class="muted">' + esc((r.at || '').slice(11, 19)) + ' · ' + esc(r.topic || '') + '</div>'
+          + '<div>' + esc(r.line || '') + '</div>'
+          + verdict
+          + '</div>';
+      }).join('');
+    }
+
+    function esc(t) {
+      return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    /** Real widget names beat guessing at a service id. */
+    function renderOverlayServices(co) {
+      var sel = document.getElementById('needleOverlayServiceSel');
+      var list = (co && co.services) || [];
+      var current = String(co && co.serviceId);
+      sel.innerHTML = '<option value="">(type an id)</option>' + list.map(function (s) {
+        return '<option value="' + s.id + '"' + (String(s.id) === current ? ' selected' : '') + '>'
+          + esc(s.id + ' · ' + s.label + (s.type ? ' (' + s.type + ')' : ''))
+          + (s.enabled ? ' — on' : '') + '</option>';
+      }).join('');
+      if (!list.length) {
+        sel.innerHTML = '<option value="">no widgets listed — type an id</option>';
+      }
+    }
+
+    function pickOverlayService(v) {
+      if (v) document.getElementById('needleOverlayService').value = v;
+    }
+
+    /**
+     * The engine and the speech model are downloadable so the distributed .eap
+     * stays small. Show what is installed, where it came from, and progress
+     * while it arrives.
+     */
+    function renderAssets(d) {
+      assetRow('engine', d.engine || {}, {
+        dot: 'dotEngine', text: 'engineState', btn: 'engineBtn', bar: 'engineBar',
+        need: 'The agent needs its engine — one ~15 MB download.',
+        label: 'Install the engine',
+      });
+      assetRow('speech', d.speech || {}, {
+        dot: 'dotSpeech', text: 'speechState', btn: 'speechBtn', bar: 'speechBar',
+        need: 'Audio commands need a ~45 MB download. Typing works without it.',
+        label: 'Enable audio commands',
+      });
+    }
+
+    function fmtMB(b) {
+      if (!b) return '0 MB';
+      return b < 1048576 ? Math.round(b / 1024) + ' kB' : (b / 1048576).toFixed(1) + ' MB';
+    }
+
+    /**
+     * Draw the bar for one asset.
+     *
+     * Percentage comes from bytes when the server has a byte total, and falls
+     * back to files-completed for the speech set, which is ten small files
+     * rather than one big one. With neither, the bar goes indeterminate — a
+     * determinate bar frozen at 0% is a worse lie than an honest stripe.
+     */
+    /** Show the last failure under the row, in its own line, or clear it. */
+    function renderAssetError(barId, msg) {
+      var box = document.getElementById(barId);
+      if (!box) return;
+      var el = box.parentNode.querySelector('.assetErr');
+      if (!msg) { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement('p');
+        el.className = 'muted assetErr';
+        el.style.margin = '4px 0 0';
+        el.style.color = 'var(--err)';
+        box.parentNode.insertBefore(el, box.nextSibling);
+      }
+      el.textContent = msg;
+    }
+
+    function renderBar(id, p) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      if (!p) { box.style.display = 'none'; return; }
+      box.style.display = '';
+      var bar = box.querySelector('.bar');
+      var fill = box.querySelector('.bar > i');
+      var pct = box.querySelector('.pct');
+      var rate = box.querySelector('.rate');
+
+      var frac = null;
+      if (p.totalBytes > 0 && p.bytes >= 0) frac = Math.min(1, p.bytes / p.totalBytes);
+      else if (p.total > 1) frac = Math.min(1, (p.done || 0) / p.total);
+
+      if (frac === null) {
+        bar.classList.add('indeterminate');
+        pct.textContent = fmtMB(p.bytes) + ' so far';
+      } else {
+        bar.classList.remove('indeterminate');
+        fill.style.width = (frac * 100).toFixed(1) + '%';
+        pct.textContent = Math.round(frac * 100) + '% — ' + fmtMB(p.bytes)
+          + (p.totalBytes ? ' of ~' + fmtMB(p.totalBytes) : '');
+      }
+
+      // Rate and ETA from the camera's own elapsed time, so a reloaded page
+      // still shows sensible numbers instead of restarting its own clock — and
+      // so a camera with a wrong wall clock does not skew them.
+      var secs = (p.elapsedMs || 0) / 1000;
+      var parts = [];
+      if (p.total > 1) parts.push((p.done || 0) + '/' + p.total + ' files');
+      if (secs > 2 && p.bytes > 0) {
+        var bps = p.bytes / secs;
+        parts.push(fmtMB(bps) + '/s');
+        if (frac !== null && frac > 0.02 && frac < 1) {
+          var left = Math.round((p.totalBytes - p.bytes) / bps);
+          parts.push(left > 90 ? Math.round(left / 60) + ' min left' : left + ' s left');
+        }
+      }
+      rate.textContent = parts.join(' · ');
+    }
+
+    function assetRow(kind, st, ids) {
+      var dot = document.getElementById(ids.dot);
+      var text = document.getElementById(ids.text);
+      var btn = document.getElementById(ids.btn);
+      var name = kind === 'engine' ? 'Engine' : 'Audio commands';
+      var mb = Math.round((st.bytes || 0) / 1048576);
+
+      if (st.installing) {
+        var p = st.progress || {};
+        dot.className = 'dot';
+        text.textContent = name + ': downloading…' + (p.current ? ' ' + p.current : '');
+        renderBar(ids.bar, p);
+        renderAssetError(ids.bar, '');
+        btn.style.display = 'none';
+        setTimeout(loadNeedle, 1000);
+        return;
+      }
+      if (st.ready) {
+        dot.className = 'dot ok';
+        text.textContent = name + ': ready (' + mb + ' MB, ' + st.source + ')';
+        renderBar(ids.bar, null);
+        renderAssetError(ids.bar, '');
+        btn.style.display = st.source === 'downloaded' ? '' : 'none';
+        btn.textContent = 'Remove download';
+        btn.dataset.action = 'remove';
+        // Installing the speech model IS the statement of intent. Someone who
+        // has put 62 MB on the camera means to talk to it, so start loading the
+        // transcriber into this tab now rather than making them discover the
+        // wait by pressing Speak and watching a greyed-out button count to 41 MB.
+        if (kind === 'speech') warmSpeech();
+        return;
+      }
+      dot.className = kind === 'engine' ? 'dot err' : 'dot';
+      var err = (st.progress && st.progress.error) ? 'Last attempt: ' + st.progress.error : '';
+      // Say where it will go and whether it fits, before anyone commits to the
+      // download. Flash is the normal answer on this hardware, not a warning.
+      var room = (st.freeBytes || st.freeBytes === 0)
+        ? ' ' + fmtMB(st.freeBytes) + ' free on ' + (st.sdCard ? 'the SD card' : 'internal storage') + '.'
+        : '';
+      text.textContent = name + ': not installed. ' + ids.need + room;
+      renderAssetError(ids.bar, err);
+      renderBar(ids.bar, null);
+      btn.style.display = '';
+      btn.textContent = ids.label;
+      btn.dataset.action = 'install';
+    }
+
+    async function assetAction(kind) {
+      var btn = document.getElementById(kind === 'engine' ? 'engineBtn' : 'speechBtn');
+      var action = btn.dataset.action === 'remove' ? 'remove' : 'install';
+      var url = API_PREFIX + (kind === 'engine' ? '/needle_engine.cgi' : '/needle_speech.cgi');
+      btn.disabled = true;
+      // Deliberately NOT written into #needleOut: that box is the "Try it"
+      // result, and a download notice parked there outlived the download and
+      // sat under the Run buttons claiming something was still happening. The
+      // asset row and its progress bar already report this, in the right place.
+      var text = document.getElementById(kind === 'engine' ? 'engineState' : 'speechState');
+      if (action === 'install') text.textContent = 'Starting the download…';
+      try {
+        var r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action })
+        });
+        var d = await r.json();
+        if (d.error) renderAssetError(kind === 'engine' ? 'engineBar' : 'speechBar', d.error);
+      } catch (e) {
+        renderAssetError(kind === 'engine' ? 'engineBar' : 'speechBar', 'Failed: ' + e.message);
+      }
+      btn.disabled = false;
+      loadNeedle();
+    }
+
+    async function saveNeedle() {
+      const patch = {
+        needleEnabled: document.getElementById('needleEnabled').checked,
+        needleEventsEnabled: document.getElementById('needleEventsEnabled').checked,
+        needleDryRun: document.getElementById('needleDryRun').checked,
+        needleTopics: document.getElementById('needleTopics').value,
+        needleContext: document.getElementById('needleContext').value,
+        needlePollMs: parseInt(document.getElementById('needlePollMs').value, 10) || 3000,
+        needleMinConfidence: parseFloat(document.getElementById('needleMinConfidence').value) || 0,
+        needleOverlayService: parseInt(document.getElementById('needleOverlayService').value, 10) || 5,
+        needleOverlayField: document.getElementById('needleOverlayField').value || 'field1',
+        needleOverlayHoldSec: parseFloat(document.getElementById('needleOverlayHoldSec').value) || 0,
+        needleOverlayEcho: document.getElementById('needleOverlayEcho').checked,
+      };
+      const out = document.getElementById('needleOut');
+      out.textContent = 'Saving…';
+      try {
+        const r = await fetch(API_PREFIX + '/needle.cgi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch),
+        });
+        const d = await r.json();
+        out.textContent = d.ok ? 'Saved.' : ('Save failed: ' + (d.error || r.status));
+      } catch (e) {
+        out.textContent = 'Save failed: ' + e.message;
+      }
+      loadNeedle();
+    }
+
+    async function testOverlay() {
+      var out = document.getElementById('needleOut');
+      var svc = document.getElementById('needleOverlayService').value;
+      var fld = document.getElementById('needleOverlayField').value;
+      var hold = document.getElementById('needleOverlayHoldSec').value;
+      out.textContent = 'Showing on the video…';
+      try {
+        var r = await fetch(API_PREFIX + '/needle_overlay.cgi?text=' + encodeURIComponent('Needle is listening')
+          + '&service=' + encodeURIComponent(svc) + '&field=' + encodeURIComponent(fld)
+          + '&hold=' + encodeURIComponent(hold), { cache: 'no-store' });
+        var d = await r.json();
+        out.textContent = d.ok
+          ? 'Shown on service ' + d.serviceId + ' field ' + d.field + ' for ' + d.holdSeconds + 's.'
+            + (d.serviceExists ? '' : ' WARNING: ' + d.note)
+          : 'Failed: ' + (d.error || d.note || r.status);
+      } catch (e) {
+        out.textContent = 'Failed: ' + e.message;
+      }
+    }
+
+    // `dry` is true (force a dry run), false (force real), or null (obey the
+    // "Dry run" checkbox on this page — i.e. the camera's own setting).
+    //
+    // The null state exists because the microphone used to hard-code `true`.
+    // An explicit boolean always wins on the camera, so speaking was pinned to
+    // dry run no matter what the Dry run checkbox a few lines above it said —
+    // you could untick it, save, speak, and still get "nothing was executed",
+    // with nothing on screen to explain why.
+    async function needleRun(dry) {
+      const input = document.getElementById('needleAsk').value.trim()
+        || document.getElementById('needleAsk').placeholder;
+      const out = document.getElementById('needleOut');
+      // When deferring, report what the camera's setting actually is rather
+      // than guessing — the checkbox on this page mirrors it.
+      const effDry = dry === null ? !!document.getElementById('needleDryRun').checked : dry;
+      out.textContent = (effDry ? 'Thinking (dry run)…' : 'Thinking and executing…')
+        + '\nThis takes a few seconds on ARTPEC-8; longer on the first run while the engine starts.';
+      const t0 = Date.now();
+      try {
+        const payload = { input: input };
+        if (dry !== null) payload.dryRun = dry;
+        const r = await fetch(API_PREFIX + '/needle_ask.cgi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await r.json();
+        out.textContent = renderOutcome(d, Date.now() - t0);
+        speak(spokenSummary(d));
+      } catch (e) {
+        out.textContent = 'Request failed: ' + e.message;
+      }
+      loadNeedle();
+    }
+
+    /* ---- speaking to it, and it speaking back --------------------------------
+     *
+     * Both halves are the same as the dashboard's, and deliberately so: the
+     * model files are served BY THE CAMERA from API_PREFIX + '/speech/', with
+     * remote model fetching switched off, so a missing file fails loudly instead
+     * of quietly reaching for a CDN. On an air-gapped site a silent fallback is
+     * worse than an error.
+     *
+     * Reading the answer back uses the browser's speechSynthesis, which is the
+     * operating system's own voice — local, unlike Web Speech *recognition*,
+     * which would ship the audio to Google. That asymmetry is why the mic is
+     * Whisper and the voice is the OS.
+     */
+    var SPEECH_DIR = null;
+    var whisper = null;
+    var micRec = null;
+    var micStopVad = null;   // tears down the silence detector, however we stop
+
+    function micState(msg, bad) {
+      document.getElementById('micState').textContent = msg || '';
+      document.getElementById('dotMic').className = 'dot' + (bad ? ' err' : (msg ? ' ok' : ''));
+    }
+
+    /**
+     * Say up front whether the mic can work at all.
+     *
+     * `navigator.mediaDevices` does not exist in an insecure context, so on
+     * http://<camera-ip> there is no microphone API to ask — no permission
+     * prompt, no refusal, just undefined. Discovering that by clicking a button
+     * and reading a TypeError is a poor introduction, and it looks like our bug
+     * rather than a browser rule. So check on load, disable the button, and link
+     * to the same page over HTTPS, which the camera already serves.
+     */
+    function checkMicContext() {
+      var btn = document.getElementById('micBtn');
+      if (!btn) return;
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) return true;
+      btn.disabled = true;
+      btn.title = 'The microphone needs HTTPS';
+      var el = document.getElementById('micState');
+      document.getElementById('dotMic').className = 'dot err';
+      if (location.protocol === 'https:') {
+        el.textContent = 'This browser exposes no microphone API on this page.';
+        return false;
+      }
+      el.textContent = 'The microphone needs HTTPS — browsers hide it on plain http. ';
+      var a = document.createElement('a');
+      a.href = 'https://' + location.host + location.pathname + location.hash;
+      a.textContent = 'Reopen this page over HTTPS';
+      el.appendChild(a);
+      el.appendChild(document.createTextNode(' (the camera\u2019s certificate is self-signed, so accept the warning once).'));
+      return false;
+    }
+
+    /**
+     * Which ORT wasm the app actually has.
+     *
+     * The filename moves between onnxruntime-web releases. Guessing wrong means
+     * transformers.js requests a file that 404s and then sits there, which
+     * presents as "Loading the speech model…" forever — no error, no progress.
+     * Ask the app first, and name the problem if neither is present.
+     */
+    async function findWasm(dir) {
+      var names = ['ort-wasm-simd-threaded.jsep.wasm', 'ort-wasm-simd-threaded.wasm'];
+      for (var i = 0; i < names.length; i++) {
+        try {
+          var r = await fetch(dir + names[i], { method: 'HEAD' });
+          if (r.ok) return names[i];
+        } catch (e) { /* try next */ }
+      }
+      return null;
+    }
+
+    /**
+     * Load the model once, no matter how many times the button is pressed.
+     *
+     * The first load pulls ~11 MB out of the camera — a 6 MB decoder and a 5 MB
+     * wasm — and the camera serves that at roughly 250 kB/s, so it takes the
+     * better part of a minute. `whisper` was only assigned after the await, so
+     * every impatient second click started a SECOND full pipeline load and
+     * re-downloaded the decoder, making the wait longer each time it was
+     * clicked. Hold the in-flight promise, not just the result.
+     */
+    var whisperLoading = null;
+    var speechWarmed = false;
+
+    /**
+     * Load the transcriber ahead of the first click.
+     *
+     * Runs once per page, and only when the model is actually installed — a
+     * camera without it must not be asked for files that are not there. The
+     * delay lets the settings page finish its own fetches first: this competes
+     * for the same connection to the camera, and the settings are what the page
+     * is for.
+     *
+     * Everything it needs is served with a week of Cache-Control, so on any
+     * later visit this is a handful of 304s rather than 62 MB.
+     */
+    function warmSpeech() {
+      if (speechWarmed || whisper || whisperLoading) return;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+      speechWarmed = true;
+      setTimeout(function () {
+        loadWhisper().then(
+          function () {
+            var btn = document.getElementById('micBtn');
+            if (btn) btn.disabled = false;
+            // Only say so if nothing more important is on the line.
+            var el = document.getElementById('micState');
+            if (el && !el.textContent) micState('Ready to listen.');
+          },
+          function () { /* the click path reports the real error */ }
+        );
+      }, 2000);
+    }
+
+    function loadWhisper() {
+      if (whisper) return Promise.resolve(whisper);
+      if (whisperLoading) return whisperLoading;
+      whisperLoading = (async function () {
+        SPEECH_DIR = API_PREFIX + '/speech/';
+        var wasm = await findWasm(SPEECH_DIR);
+        if (!wasm) throw new Error('the ONNX Runtime wasm is missing from the camera — reinstall audio commands');
+
+        var mod = await import(SPEECH_DIR + 'transformers.min.js');
+        var env = mod.env;
+        env.allowRemoteModels = false;          // these three lines are the air-gap
+        env.allowLocalModels = true;
+        env.localModelPath = SPEECH_DIR + 'models/';
+        env.useBrowserCache = true;             // second visit should not re-fetch 11 MB
+        if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+          env.backends.onnx.wasm.wasmPaths = SPEECH_DIR;
+          env.backends.onnx.wasm.numThreads = 1;   // no SharedArrayBuffer needed
+        }
+        // Report bytes as they arrive. An opaque "Loading…" for 50 seconds is
+        // indistinguishable from a hang, which is how this looked.
+        var seen = {};
+        function onProgress(p) {
+          if (!p || !p.file) return;
+          if (p.status === 'progress' && p.total) seen[p.file] = p.loaded || 0;
+          if (p.status === 'done') seen[p.file] = p.total || seen[p.file] || 0;
+          var mb = 0;
+          for (var k in seen) mb += seen[k];
+          micState('Loading the speech model from the camera — '
+            + (mb / 1048576).toFixed(1) + ' MB so far (first use only).');
+        }
+        return await Promise.race([
+          mod.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en',
+            { progress_callback: onProgress }),
+          new Promise(function (_, rej) {
+            setTimeout(function () {
+              rej(new Error('gave up after 4 minutes — check the Network tab for a stalled file'));
+            }, 240000);
+          }),
+        ]);
+      })();
+      whisperLoading.then(
+        function (w) { whisper = w; whisperLoading = null; },
+        function () { whisperLoading = null; },
+      );
+      return whisperLoading;
+    }
+
+    async function toggleMic() {
+      if (micRec) { if (micRec.state !== 'inactive') micRec.stop(); return; }
+      if (!checkMicContext()) return;
+
+      // Ask now rather than trusting the cached poll: the button is most likely
+      // to be pressed right after a download finishes or fails.
+      micState('Checking the speech model…');
+      var sp = {};
+      try {
+        sp = await (await fetch(API_PREFIX + '/needle_speech.cgi', { cache: 'no-store' })).json();
+      } catch (e) { /* fall through to the not-ready message */ }
+      if (!sp.ready) {
+        var short = (sp.missing || []).length
+          ? ' Missing ' + sp.missing.length + ' of ' + (sp.need || 9) + ' files, starting with ' + sp.missing[0] + '.'
+          : '';
+        micState('Audio commands are not installed — use "Enable audio commands" above, once.' + short, true);
+        return;
+      }
+      micState('Loading the speech model from the camera (first use only)…');
+      var btn = document.getElementById('micBtn');
+      btn.disabled = true;
+      try {
+        await loadWhisper();
+      } catch (e) {
+        micState('Speech model failed to load: ' + e.message, true);
+        btn.disabled = false;
+        return;
+      }
+      btn.disabled = false;
+      var stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        // The usual cause is not a refusal but an insecure context: getUserMedia
+        // needs HTTPS or localhost, and a camera reached over plain HTTP by IP
+        // is neither. Say so, because "Permission denied" sends people to the
+        // wrong setting entirely.
+        micState('No microphone: ' + e.message
+          + (location.protocol === 'http:' ? ' — browsers only allow the mic over HTTPS. Open this page as https://' + location.hostname + '.' : ''), true);
+        return;
+      }
+
+      var chunks = [];
+      micRec = new MediaRecorder(stream);
+      document.getElementById('micBtn').textContent = '■ Stop';
+      micRec.ondataavailable = function (e) { chunks.push(e.data); };
+      micRec.onstop = async function () {
+        if (micStopVad) { micStopVad(); micStopVad = null; }
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        micRec = null;
+        document.getElementById('micBtn').textContent = '🎤 Speak';
+        micState('Transcribing on this machine…');
+        try {
+          var buf = await new Blob(chunks).arrayBuffer();
+          var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          var audio = await ctx.decodeAudioData(buf);
+          var out = await whisper(audio.getChannelData(0));
+          var txt = cleanTranscript(out && out.text ? out.text : '');
+          if (!txt) {
+            // Whisper labels silence rather than returning nothing — see
+            // cleanTranscript(). Acting on that label is how a camera ends up
+            // obeying a request nobody made.
+            micState('Nothing heard — say it again, a little closer to the mic.', true);
+            return;
+          }
+          document.getElementById('needleAsk').value = txt;
+          var willDry = !!document.getElementById('needleDryRun').checked;
+          micState('Heard "' + txt + '" — ' + (willDry ? 'running as a dry run.' : 'running for real.'));
+          // Obey the Dry run checkbox on this page instead of forcing a dry run.
+          //
+          // Forcing it made speaking useless for actually operating the camera:
+          // there was no way to say a command and have it happen, and the switch
+          // that looked like it governed this had no effect on it. One switch,
+          // visible on the same screen, now governs typed and spoken alike.
+          needleRun(null);
+        } catch (e) {
+          micState('Transcription failed: ' + e.message, true);
+        }
+      };
+      // ---- stop on silence -------------------------------------------------
+      //
+      // Requiring a second click made every spoken command a two-handed
+      // operation and added dead air to the front of each transcription. This
+      // is a plain energy gate: once speech has been heard, ~1.2 s below the
+      // threshold ends the recording. Clicking again still stops it early, and
+      // a 20 s ceiling covers a room noisy enough that the gate never trips.
+      //
+      // Deliberately simple. A real VAD would reject background noise better,
+      // but it is another model to load and another thing to be wrong; the
+      // failure here is only "stopped a beat early", which you can see happen
+      // and simply repeat.
+      var vadTimer = null;
+      try {
+        var vctx = new (window.AudioContext || window.webkitAudioContext)();
+        var an = vctx.createAnalyser();
+        an.fftSize = 2048;
+        vctx.createMediaStreamSource(stream).connect(an);
+        var frame = new Float32Array(an.fftSize);
+        var spoke = false, quietSince = 0, startedAt = Date.now();
+        var SPEECH_RMS = 0.015, HANG_MS = 1200, MAX_MS = 20000;
+        var stopVad = function () {
+          if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+          try { vctx.close(); } catch (e) { /* already closed */ }
+        };
+        micStopVad = stopVad;
+        vadTimer = setInterval(function () {
+          an.getFloatTimeDomainData(frame);
+          var sum = 0;
+          for (var i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
+          var rms = Math.sqrt(sum / frame.length);
+          if (rms > SPEECH_RMS) {
+            spoke = true; quietSince = 0;
+            micState('Listening… stop talking when you are done.');
+          } else if (spoke) {
+            if (!quietSince) quietSince = Date.now();
+            if (Date.now() - quietSince > HANG_MS) {
+              stopVad();
+              if (micRec && micRec.state !== 'inactive') micRec.stop();
+              return;
+            }
+          }
+          if (Date.now() - startedAt > MAX_MS) {
+            stopVad();
+            if (micRec && micRec.state !== 'inactive') micRec.stop();
+          }
+        }, 100);
+      } catch (e) {
+        vadTimer = null;   // no auto-stop; the button still works
+      }
+
+      micRec.start();
+      micState(vadTimer
+        ? 'Listening — just stop talking when you are done.'
+        : 'Listening — click Stop when you are done.');
+    }
+
+
+      // ---- Whisper's non-speech markers are NOT a transcript --------------------
+      //
+      // When the recording holds no speech, whisper-tiny does not return an empty
+      // string — it returns a label for what it heard: [BLANK_AUDIO], [SOUND],
+      // [MUSIC], (silence). Those were passed through as if they were words, and a
+      // 45M model asked to act on "[BLANK_AUDIO]" does not refuse; it reaches for
+      // the nearest tool. That is where "Showing the weather" came from, at
+      // confidence 0.00, for a request nobody made.
+      //
+      // A camera that acts on silence is worse than one that mishears, so anything
+      // that reduces to a marker is treated as nothing heard.
+    var NON_SPEECH = /[\[\(\*]\s*(blank[\s_-]?audio|sound|music|noise|silence|laughter|applause|inaudible|no speech|background[\s_-]?noise|clicking|beep)[^\]\)\*]*[\]\)\*]/gi;
+
+    function cleanTranscript(raw) {
+      return String(raw || '')
+        .replace(NON_SPEECH, ' ')
+          // A bare bracketed token the list above missed is still not speech.
+        .replace(/[\[\(][^\]\)]{0,30}[\]\)]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /* ---- speaking back: which voice, and what is worth saying ----------------
+     *
+     * `speechSynthesis.speak(new SpeechSynthesisUtterance(text))` is the whole
+     * API, and that is the problem: with no voice set you get the platform
+     * default, which on macOS is still a compact legacy voice and on Windows is
+     * whatever shipped in the box. The good voices are already installed and
+     * merely have to be asked for by name, so rank what `getVoices()` offers and
+     * pick the best match for the page language, with a dropdown for when the
+     * ranking guesses wrong. Nothing here reaches the network: these are the
+     * operating system's own local voices, the same asymmetry as the mic (Whisper
+     * in this tab, never Web Speech recognition, which uploads audio).
+     *
+     * The other half is the text. A tool-call transcript read verbatim -- "1.
+     * ptz_preset_goto({"name":"West"}) confidence 0.92 EXECUTED" -- is
+     * unlistenable no matter how good the voice, so normalise before speaking,
+     * and hand the synthesiser one sentence at a time. Sentence-sized utterances
+     * also give real pauses, let cancel() stop on a boundary instead of mid-word,
+     * and dodge the long-standing Chrome bug that silences an utterance running
+     * past about fifteen seconds.
+     */
+    var ttsVoices = [];
+    var ttsVoice = null;
+    var ttsKeepAlive = null;
+
+    // Acronyms that are words, not letters. Everything else in caps gets spelled.
+    var TTS_WORDS = /^(AXIS|VAPIX|ACAP|ONVIF|HTTP|HTTPS|JSON|WIFI|NEEDLE|OK|AI|PC)$/;
+
+    // Voices that exist to be funny. Never the default.
+    var TTS_NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Jester|Junior|Kathy|Organ|Ralph|Trinoids|Whisper|Wobble|Zarvox|Superstar|Hysterical|Bruce|Fred|Princess|Grandma|Grandpa|Rocko|Sandy|Shelley|Eddy|Flo|Reed|Rishi)\b/i;
+
+    function ttsScore(v) {
+      var n = (v.name || '') + ' ' + (v.voiceURI || '');
+      var want = (navigator.language || 'en-US');
+      var s = 0;
+      if (/premium/i.test(n)) s += 60;
+      if (/neural|natural/i.test(n)) s += 55;
+      if (/enhanced/i.test(n)) s += 50;
+      if (/siri/i.test(n)) s += 40;
+      if (/google/i.test(n)) s += 25;
+      if (/\b(compact|legacy|espeak)\b/i.test(n)) s -= 60;
+      if (TTS_NOVELTY.test(v.name || '')) s -= 200;
+      if (v.localService) s += 10;
+      if (v.lang === want) s += 45;
+      else if ((v.lang || '').slice(0, 2) === want.slice(0, 2)) s += 30;
+      else s -= 40;
+      return s;
+    }
+
+    function ttsPick(uri) {
+      var i;
+      for (i = 0; i < ttsVoices.length; i++) if (ttsVoices[i].voiceURI === uri) return ttsVoices[i];
+      return ttsVoices[0] || null;
+    }
+
+    function ttsLoadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      var list = window.speechSynthesis.getVoices() || [];
+      if (!list.length) return;            // Chrome answers empty until voiceschanged
+      ttsVoices = list.slice().sort(function (a, b) { return ttsScore(b) - ttsScore(a); });
+
+      var saved = null;
+      try { saved = localStorage.getItem('needle.voice'); } catch (e) { /* private mode */ }
+      ttsVoice = ttsPick(saved);
+
+      var sel = document.getElementById('voiceSel');
+      if (!sel) return;
+      sel.innerHTML = '';
+      ttsVoices.forEach(function (v) {
+        var o = document.createElement('option');
+        o.value = v.voiceURI;
+        o.textContent = v.name + ' (' + v.lang + ')';
+        sel.appendChild(o);
+      });
+      if (ttsVoice) sel.value = ttsVoice.voiceURI;
+    }
+
+    function ttsSetVoice() {
+      var sel = document.getElementById('voiceSel');
+      if (!sel) return;
+      ttsVoice = ttsPick(sel.value);
+      try { localStorage.setItem('needle.voice', sel.value); } catch (e) { /* private mode */ }
+      ttsSay('Ready.');                    // hear the choice immediately
+    }
+
+    function ttsRate() {
+      var el = document.getElementById('voiceRate');
+      var r = el ? parseFloat(el.value) : 1.05;
+      return (isFinite(r) && r > 0) ? r : 1.05;
+    }
+
+    /**
+     * Turn a decision into something a voice can read without embarrassing itself.
+     */
+    function speakable(raw) {
+      var t = String(raw || '')
+        .replace(/[`*_#>]+/g, ' ')                                   // markdown scaffolding
+        .replace(/https?:\/\/\S+/gi, ' a link ')
+        .replace(/\{[^{}]*\}/g, ' ')                                 // JSON argument blobs
+        .replace(/\(\s*\)/g, ' ')
+        .replace(/\b([A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)\b/g,     // snake_case tool names
+          function (m) { return m.replace(/_/g, ' '); })
+        .replace(/\bconfidence\s+(0?\.\d+)\b/gi,
+          function (_, n) { return 'confidence ' + Math.round(parseFloat(n) * 100) + ' percent'; })
+        .replace(/\b[A-Z]{2,6}\b/g, function (m) {                    // PTZ -> P T Z
+          return TTS_WORDS.test(m) ? m : m.split('').join(' ');
+        })
+        .replace(/\s*[,;:]\s*/g, ', ')
+        .replace(/\s+([.!?])/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return t;
+    }
+
+    /**
+     * Sentence-sized pieces, with fragments folded into their neighbour so the
+     * voice never stops after two words.
+     */
+    function ttsChunks(t) {
+      var parts = t.match(/[^.!?]+[.!?]*/g) || [t];
+      var out = [];
+      parts.forEach(function (p) {
+        p = p.trim();
+        if (!p) return;
+        var last = out.length ? out[out.length - 1] : null;
+        if (last !== null && (last.length < 30 || p.length < 20) && last.length + p.length < 220) {
+          out[out.length - 1] = last + ' ' + p;
+        } else {
+          out.push(p);
+        }
+      });
+      return out;
+    }
+
+    // Chrome stops feeding the synthesiser mid-queue unless something pokes it.
+    function ttsPoke(on) {
+      if (ttsKeepAlive) { clearInterval(ttsKeepAlive); ttsKeepAlive = null; }
+      if (!on) return;
+      ttsKeepAlive = setInterval(function () {
+        var s = window.speechSynthesis;
+        if (!s.speaking && !s.pending) { ttsPoke(false); return; }
+        s.pause(); s.resume();
+      }, 5000);
+    }
+
+    // Speak with the operating system's voice. Also the fallback for the other.
+    function osSay(text) {
+      if (!('speechSynthesis' in window)) return;
+      var t = speakable(text);
+      if (!t) return;
+      try {
+        window.speechSynthesis.cancel();
+        ttsChunks(t).forEach(function (s) {
+          var u = new SpeechSynthesisUtterance(s);
+          if (ttsVoice) { u.voice = ttsVoice; u.lang = ttsVoice.lang; }
+          u.rate = ttsRate();
+          u.pitch = 1;
+          u.volume = 1;
+          window.speechSynthesis.speak(u);
+        });
+        ttsPoke(true);
+      } catch (e) { /* not fatal */ }
+    }
+
+    function speak(text) {
+      var box = document.getElementById('speakBack');
+      if (box && !box.checked) return;
+      ttsSay(text);
+    }
+
+    /* ---- the neural voice, if this camera has one ----------------------------
+     *
+     * Optional, off unless ticked, and it degrades in the only direction that is
+     * acceptable: if the model is missing, still downloading, or fails to load,
+     * the answer is still spoken -- by the operating system's voice, exactly as
+     * before. Silence would be a worse bug than an ugly voice.
+     */
+    var NEURAL_BASE = API_PREFIX + '/speech/';
+
+    function neuralOn() {
+      var b = document.getElementById('useNeural');
+      return !!(b && b.checked && window.NeuralVoice);
+    }
+
+    function neuralVoiceName() {
+      var s = document.getElementById('neuralVoice');
+      return (s && s.value) || 'af_heart';
+    }
+
+    function ttsSay(text) {
+      var t = speakable(text);
+      if (!t) return;
+      if (!neuralOn()) { osSay(t); return; }
+      try { window.speechSynthesis.cancel(); } catch (e) { /* nothing queued */ }
+      var chunks = ttsChunks(t);
+      NeuralVoice.load(NEURAL_BASE, { voice: neuralVoiceName() })
+        .then(function () { return NeuralVoice.speak(chunks, { voice: neuralVoiceName(), speed: ttsRate() }); })
+        .catch(function () { osSay(t); });
+    }
+
+    function ttsEngineChanged() {
+      var on = neuralOn();
+      try { localStorage.setItem('needle.neural', on ? '1' : '0'); } catch (e) { /* private mode */ }
+      if (on) {
+        // Load on the tick, not on the first answer: this is a user gesture, which
+        // is what an AudioContext needs, and a ~111 MB model is better fetched while
+        // someone is looking at the checkbox than while they wait for a reply.
+        NeuralVoice.load(NEURAL_BASE, { voice: neuralVoiceName() })
+          .then(function () { ttsSay('Neural voice ready.'); })
+          .catch(function () { /* reported on the state line */ });
+      } else {
+        if (window.NeuralVoice) NeuralVoice.cancel();
+      }
+      var sel = document.getElementById('voiceSel');
+      if (sel) sel.disabled = on;
+    }
+
+    function renderVoiceState(st) {
+      var el = document.getElementById('voiceState');
+      var btn = document.getElementById('voiceInstall');
+      var box = document.getElementById('useNeural');
+      if (!el || !btn) return;
+      if (st.ready) {
+        el.textContent = 'Neural voice installed (' + Math.round((st.bytes || 0) / 1048576) + ' MB, ' + st.source + ').';
+        btn.style.display = st.source === 'downloaded' ? '' : 'none';
+        btn.textContent = 'Remove download';
+        btn.dataset.action = 'remove';
+        if (box) box.disabled = false;
+      } else if (st.installing) {
+        var p = st.progress || {};
+        el.textContent = 'Downloading the voice model: ' + (p.done || 0) + '/' + (p.total || '?')
+          + ' files, ' + Math.round((p.bytes || 0) / 1048576) + ' MB'
+          + (p.current ? ' (' + p.current + ')' : '') + '…';
+        btn.style.display = 'none';
+        if (box) { box.checked = false; box.disabled = true; }
+        setTimeout(voicePoll, 2000);
+      } else {
+        el.textContent = 'The same voice on every machine needs a one-time ~111 MB download to the camera.'
+          + ((st.progress && st.progress.error) ? ' Last attempt: ' + st.progress.error : '');
+        btn.style.display = '';
+        btn.textContent = 'Enable the neural voice';
+        btn.dataset.action = 'install';
+        if (box) { box.checked = false; box.disabled = true; }
+      }
+    }
+
+    async function voicePoll() {
+      try {
+        var r = await fetch(API_PREFIX + '/needle_voice.cgi', { cache: 'no-store' });
+        // A CGI that is not declared in manifest.json's reverseProxy is not
+        // forwarded by the camera at all: the request lands on the camera's own web
+        // server, which answers with an HTML page. Left to JSON.parse that reads
+        // "Unexpected token '<'", which sends you looking at the wrong layer.
+        var ct = r.headers.get('content-type') || '';
+        if (ct.indexOf('json') < 0) {
+          throw new Error('the camera did not forward needle_voice.cgi — this build predates it,'
+            + ' or the entry is missing from manifest.json (reverseProxy)');
+        }
+        var st = await r.json();
+        renderVoiceState(st);
+        if (st.ready) {
+          var want = null;
+          try { want = localStorage.getItem('needle.neural'); } catch (e) { /* private mode */ }
+          var box = document.getElementById('useNeural');
+          if (want === '1' && box && !box.checked) { box.checked = true; ttsEngineChanged(); }
+        }
+      } catch (e) {
+        renderVoiceState({ ready: false, progress: { error: e.message } });
+      }
+    }
+
+    async function voiceAction() {
+      var btn = document.getElementById('voiceInstall');
+      var action = btn.dataset.action === 'remove' ? 'remove' : 'install';
+      btn.disabled = true;
+      document.getElementById('voiceState').textContent =
+        action === 'install' ? 'Starting the download…' : 'Removing…';
+      try {
+        await fetch(API_PREFIX + '/needle_voice.cgi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action })
+        });
+      } catch (e) { /* the poll below will report it */ }
+      btn.disabled = false;
+      voicePoll();
+    }
+
+    if (window.NeuralVoice) {
+      NeuralVoice.onstate(function (msg, bad) {
+        var el = document.getElementById('voiceState');
+        if (el) { el.textContent = msg; el.className = bad ? 'muted err' : 'muted'; }
+      });
+      voicePoll();
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = ttsLoadVoices;
+      ttsLoadVoices();
+      window.addEventListener('beforeunload', function () {
+        try { window.speechSynthesis.cancel(); } catch (e) { /* going away anyway */ }
+      });
+    }
+
+    /**
+     * What to read aloud out of a decision.
+     *
+     * Not the transcript — "1. ptz_preset_goto({\"name\":\"West\"}) confidence
+     * 0.92 EXECUTED" is unlistenable. The server already composes a spoken-shape
+     * sentence in `reply` (reply.ts, the same text the overlay shows, because
+     * Needle emits tool calls and never prose), so use that and only fall back
+     * to assembling one here.
+     */
+    function spokenSummary(d) {
+      if (d.reply) return d.reply;
+      if (d.ok === false && d.error) return 'That failed: ' + d.error;
+      if (d.noAction) return 'No action needed.';
+      var steps = d.steps || [];
+      if (!steps.length) return 'Nothing to do.';
+      return steps.map(function (s) {
+        var name = s.tool.replace(/_/g, ' ');
+        return s.executed ? name + ' done' : name + ' not run';
+      }).join('. ');
+    }
+
+    function renderOutcome(d, wallMs) {
+      if (d.ok === false && d.error) return 'Error: ' + d.error;
+      const lines = [];
+      lines.push('"' + (d.input || '') + '"');
+      // Which toolset answered. Without this a refusal is unreadable: "no
+      // matching tool" is the right answer for a question sent to the wrong
+      // toolset, and looks identical to the model failing at its job.
+      if (d.profile) lines.push('routed to the "' + d.profile + '" toolset');
+      if (d.noAction) {
+        lines.push('');
+        lines.push('No matching tool in the "' + (d.profile || '?') + '" toolset — the model declined to act.'
+          + ' (A refusal, not a failure. If this was the wrong toolset, the router misread the words.)');
+      }
+      (d.steps || []).forEach(function (s, i) {
+        lines.push('');
+        lines.push((i + 1) + '. ' + s.tool + '(' + JSON.stringify(s.arguments || {}) + ')');
+        const conf = (s.confidence === null || s.confidence === undefined)
+          ? 'n/a' : Number(s.confidence).toFixed(2);
+        var REASON = {
+          low_confidence: 'below the confidence gate',
+          dry_run: 'dry run',
+          unknown_tool: 'no such tool in this profile',
+          tool_error: 'the camera refused it',
+          extract_only: 'extraction only, nothing to run',
+        };
+        lines.push('   confidence ' + conf
+          + ' · ' + (s.executed ? 'EXECUTED' : ('not executed' + (s.skipped ? ' — ' + (REASON[s.skipped] || s.skipped) : ''))));
+        if (s.reasoning) lines.push('   why: ' + s.reasoning);
+        if (s.result !== undefined) {
+          const r = typeof s.result === 'string' ? s.result : JSON.stringify(s.result);
+          lines.push('   result: ' + (r.length > 300 ? r.slice(0, 300) + '…' : r));
+        }
+      });
+      lines.push('');
+      const bits = [wallMs + ' ms round trip'];
+      // Split the wall clock. "It takes 30 seconds" cannot be acted on; "5 s of
+      // model and 25 s waiting on the camera" can, and they point at completely
+      // different fixes.
+      if (d.startMs) bits.push((d.startMs / 1000).toFixed(1) + ' s engine start');
+      if (d.modelMs) bits.push((d.modelMs / 1000).toFixed(1) + ' s model');
+      if (d.dispatchMs) bits.push((d.dispatchMs / 1000).toFixed(1) + ' s camera');
+      if (d.decodeTps) bits.push(Number(d.decodeTps).toFixed(1) + ' tok/s decode');
+      if (d.peakRamMb) bits.push(d.peakRamMb + ' MB peak');
+      lines.push(bits.join(' · '));
+      if (d.error) lines.push('engine error: ' + d.error);
+      return lines.join('\n');
+    }
+
+    document.getElementById('directPort').addEventListener('input', fillUrls);
+    fillUrls();
+    loadSettings().then(loadStatus);
+    loadNeedle();
+    checkMicContext();
+    // Keep the decision log current without a reload while the watcher runs.
+    setInterval(function () {
+      if (document.getElementById('needleEventsEnabled').checked) loadNeedle();
+    }, 20000);
+    renderAscii();
+    setInterval(renderAscii, 140);
+    pollLog();
+  </script>
+</body>
+</html>

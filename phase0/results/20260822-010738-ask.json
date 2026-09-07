@@ -1,0 +1,1 @@
+{"ok":true,"input":"dim the IR to 30 percent","steps":[{"tool":"set_ir_light","arguments":{"intensity":30},"confidence":0.9639,"reasoning":null,"executed":false,"result":{"error":"API error 1005: No light hardware found, could not complete request."},"skipped":"unknown_tool"}],"noAction":false,"ms":14737,"decodeTps":30.8,"peakRamMb":24.1}

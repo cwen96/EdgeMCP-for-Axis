@@ -1,0 +1,631 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 4.12kB 0.3s done
+#1 DONE 0.3s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 ...
+
+#3 [auth] axisecp/acap-native-sdk:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 DONE 4.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 608B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 resolve docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68 done
+#5 sha256:7642df25f8d68892abd4430dee5eac01ad5bc195a9e631a23da0589811efe676 110B / 110B 0.2s done
+#5 sha256:10cf98f2a2415329c1f980fafc910621a2518f1ac279f932617cfae85824588c 0B / 1.26kB 0.3s
+#5 sha256:bd9ddc54bea929a22b334e73e026d4136e5b73f5cc29942896c72e4ece69b13d 0B / 34B 0.2s
+#5 sha256:761e0df58ac37029ff4d1ac68c4a9d6129ede908bc6e98632cedef63d15c8558 0B / 606B 0.2s
+#5 sha256:10cf98f2a2415329c1f980fafc910621a2518f1ac279f932617cfae85824588c 1.26kB / 1.26kB 0.4s done
+#5 sha256:2c24ba8bc5a8abfc8699447c6ef10e820432daedf13c79e7e672ab1d7ac3de32 0B / 610B 0.2s
+#5 sha256:bd9ddc54bea929a22b334e73e026d4136e5b73f5cc29942896c72e4ece69b13d 34B / 34B 0.5s done
+#5 sha256:2e6fb9a737476bdc976d3108c51ce78df752826aceef386484bb1de46a5710c4 0B / 3.59kB 0.2s
+#5 sha256:761e0df58ac37029ff4d1ac68c4a9d6129ede908bc6e98632cedef63d15c8558 606B / 606B 0.6s done
+#5 sha256:7b179619bdb38ded0b2c0315d9fe9f94c97f676517f84dd98142a3c0247be236 0B / 577B 0.2s
+#5 sha256:2c24ba8bc5a8abfc8699447c6ef10e820432daedf13c79e7e672ab1d7ac3de32 610B / 610B 0.4s done
+#5 sha256:2e6fb9a737476bdc976d3108c51ce78df752826aceef386484bb1de46a5710c4 3.59kB / 3.59kB 0.4s done
+#5 sha256:fecd55d6f23d0f8b2c187de92dc77855ecb7f2517838674e2e94b3017a60b587 0B / 3.69kB 0.2s
+#5 sha256:7b179619bdb38ded0b2c0315d9fe9f94c97f676517f84dd98142a3c0247be236 577B / 577B 0.3s done
+#5 sha256:640b2eb7763cdead14a6264b041d20fd89a48a5468d6f657d04557dec765ecf6 0B / 4.32kB 0.2s
+#5 sha256:fecd55d6f23d0f8b2c187de92dc77855ecb7f2517838674e2e94b3017a60b587 3.69kB / 3.69kB 0.3s done
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 0B / 34.64MB 0.2s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 0B / 232.83MB 0.2s
+#5 sha256:640b2eb7763cdead14a6264b041d20fd89a48a5468d6f657d04557dec765ecf6 4.32kB / 4.32kB 0.3s done
+#5 sha256:e64641991e1173ea35d6d0ed0af53a2cd962902e06b447b164c0435042dba4e2 0B / 1.49kB 0.2s
+#5 sha256:994b99c2ab2011e76fb1a5bc8fc081d88f140769ff865b9f1895b7ee3aab4970 0B / 1.47kB 0.5s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 2.10MB / 34.64MB 0.8s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 4.19MB / 34.64MB 1.1s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 6.29MB / 34.64MB 1.4s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 92.70MB 2.5s done
+#6 DONE 2.5s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 9.44MB / 34.64MB 1.7s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 11.53MB / 34.64MB 2.0s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 13.63MB / 34.64MB 2.3s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 15.73MB / 34.64MB 2.6s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 17.83MB / 34.64MB 2.9s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 19.92MB / 34.64MB 3.0s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 22.02MB / 34.64MB 3.3s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 24.12MB / 34.64MB 3.5s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 26.21MB / 34.64MB 3.8s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 29.36MB / 34.64MB 4.1s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 31.46MB / 34.64MB 4.4s
+#5 sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 33.55MB / 34.64MB 4.7s
+#5 sha256:57ab3cedf5ae6fde6120ea42d28298e7d3105e4ce59fae77080e93652b42d45f 0B / 177.36kB 0.2s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 3.15MB / 232.83MB 5.3s
+#5 sha256:e64641991e1173ea35d6d0ed0af53a2cd962902e06b447b164c0435042dba4e2 0B / 1.49kB 5.3s
+#5 sha256:57ab3cedf5ae6fde6120ea42d28298e7d3105e4ce59fae77080e93652b42d45f 177.36kB / 177.36kB 1.0s done
+#5 sha256:994b99c2ab2011e76fb1a5bc8fc081d88f140769ff865b9f1895b7ee3aab4970 0B / 1.47kB 5.6s
+#5 sha256:99413d468f13df26bd4536e5bb8b9991b56025f59623f1bb223e25967356ecb7 0B / 17.91kB 0.2s
+#5 sha256:e64641991e1173ea35d6d0ed0af53a2cd962902e06b447b164c0435042dba4e2 1.49kB / 1.49kB 5.8s done
+#5 sha256:994b99c2ab2011e76fb1a5bc8fc081d88f140769ff865b9f1895b7ee3aab4970 1.47kB / 1.47kB 5.8s done
+#5 sha256:96c7076f0f355b67e24dca92853471ea3dfb30fb7506e9b9e91c1a6011b1837f 0B / 19.99kB 0.2s
+#5 sha256:19a2a486d58dc54361269d351efd7ecc7f2eb9606742e567eec7567b722d2eb8 0B / 147B 0.2s
+#5 sha256:99413d468f13df26bd4536e5bb8b9991b56025f59623f1bb223e25967356ecb7 17.91kB / 17.91kB 0.5s done
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 0B / 170.14MB 0.2s
+#5 sha256:96c7076f0f355b67e24dca92853471ea3dfb30fb7506e9b9e91c1a6011b1837f 19.99kB / 19.99kB 0.6s done
+#5 sha256:19a2a486d58dc54361269d351efd7ecc7f2eb9606742e567eec7567b722d2eb8 147B / 147B 0.6s done
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 0B / 29.72MB 0.2s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 15.73MB / 232.83MB 7.1s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 28.31MB / 232.83MB 9.5s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 2.10MB / 29.72MB 4.4s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 6.29MB / 170.14MB 5.3s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 40.89MB / 232.83MB 12.5s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 4.19MB / 29.72MB 7.5s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 53.48MB / 232.83MB 14.9s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 14.68MB / 170.14MB 10.4s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 6.29MB / 29.72MB 10.2s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 66.06MB / 232.83MB 17.0s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 78.64MB / 232.83MB 19.2s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 8.39MB / 29.72MB 12.8s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 24.12MB / 170.14MB 14.4s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 91.23MB / 232.83MB 21.5s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 10.49MB / 29.72MB 15.2s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 12.58MB / 29.72MB 17.1s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 103.81MB / 232.83MB 24.0s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 33.55MB / 170.14MB 17.9s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 14.68MB / 29.72MB 18.9s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 16.78MB / 29.72MB 20.7s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 116.39MB / 232.83MB 27.5s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 42.99MB / 170.14MB 21.6s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 18.87MB / 29.72MB 22.5s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 128.97MB / 232.83MB 30.2s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 20.97MB / 29.72MB 24.0s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 52.43MB / 170.14MB 24.9s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 23.07MB / 29.72MB 25.5s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 141.56MB / 232.83MB 33.0s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 25.17MB / 29.72MB 26.9s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 61.87MB / 170.14MB 28.7s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 27.26MB / 29.72MB 28.5s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 154.14MB / 232.83MB 35.9s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 29.36MB / 29.72MB 30.2s
+#5 sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 29.72MB / 29.72MB 30.4s done
+#5 extracting sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83
+#5 extracting sha256:953cdd4133718b72c5d0a78e754c1405c02510fdb5237265f7955863f1757f83 0.3s done
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 71.30MB / 170.14MB 32.0s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 166.72MB / 232.83MB 38.6s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 80.74MB / 170.14MB 34.8s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 179.31MB / 232.83MB 41.2s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 191.89MB / 232.83MB 43.7s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 90.18MB / 170.14MB 37.4s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 99.61MB / 170.14MB 39.8s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 204.47MB / 232.83MB 46.5s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 109.05MB / 170.14MB 42.3s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 217.06MB / 232.83MB 49.0s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 118.49MB / 170.14MB 45.0s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 229.64MB / 232.83MB 51.9s
+#5 sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 232.83MB / 232.83MB 52.5s done
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 127.93MB / 170.14MB 47.1s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 137.36MB / 170.14MB 48.5s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 146.80MB / 170.14MB 49.8s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 156.24MB / 170.14MB 51.2s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 165.68MB / 170.14MB 52.4s
+#5 sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 170.14MB / 170.14MB 53.0s done
+#5 extracting sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15
+#5 extracting sha256:ebf22b2a04bb9cf6ee84acc8a3cba8bd664dcc82866e467c84f30fd7aa0a8d15 1.7s done
+#5 DONE 61.9s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 extracting sha256:19a2a486d58dc54361269d351efd7ecc7f2eb9606742e567eec7567b722d2eb8 done
+#5 extracting sha256:96c7076f0f355b67e24dca92853471ea3dfb30fb7506e9b9e91c1a6011b1837f done
+#5 extracting sha256:99413d468f13df26bd4536e5bb8b9991b56025f59623f1bb223e25967356ecb7 done
+#5 extracting sha256:57ab3cedf5ae6fde6120ea42d28298e7d3105e4ce59fae77080e93652b42d45f done
+#5 extracting sha256:994b99c2ab2011e76fb1a5bc8fc081d88f140769ff865b9f1895b7ee3aab4970 done
+#5 extracting sha256:e64641991e1173ea35d6d0ed0af53a2cd962902e06b447b164c0435042dba4e2 done
+#5 extracting sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba
+#5 extracting sha256:e29a59192344ee86196e61c0942ff1de99cbc79650d715e8df3bdbda0b3d99ba 2.7s done
+#5 DONE 64.7s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 extracting sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272
+#5 extracting sha256:ae7308ff06b170b846bc06d64ea4092c41b0bbce1ef33007143600b5d50f3272 1.2s done
+#5 DONE 65.9s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 extracting sha256:640b2eb7763cdead14a6264b041d20fd89a48a5468d6f657d04557dec765ecf6 done
+#5 extracting sha256:fecd55d6f23d0f8b2c187de92dc77855ecb7f2517838674e2e94b3017a60b587 done
+#5 extracting sha256:bd9ddc54bea929a22b334e73e026d4136e5b73f5cc29942896c72e4ece69b13d done
+#5 extracting sha256:7b179619bdb38ded0b2c0315d9fe9f94c97f676517f84dd98142a3c0247be236 done
+#5 extracting sha256:2e6fb9a737476bdc976d3108c51ce78df752826aceef386484bb1de46a5710c4 0.0s done
+#5 extracting sha256:2c24ba8bc5a8abfc8699447c6ef10e820432daedf13c79e7e672ab1d7ac3de32 done
+#5 extracting sha256:761e0df58ac37029ff4d1ac68c4a9d6129ede908bc6e98632cedef63d15c8558 done
+#5 extracting sha256:10cf98f2a2415329c1f980fafc910621a2518f1ac279f932617cfae85824588c done
+#5 extracting sha256:7642df25f8d68892abd4430dee5eac01ad5bc195a9e631a23da0589811efe676 done
+#5 DONE 65.9s
+
+#7 [2/8] WORKDIR /opt/app
+#7 DONE 0.5s
+
+#8 [3/8] RUN apt-get update && apt-get install -y curl wget xz-utils jq &&     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - &&     apt-get install -y nodejs &&     mkdir -p bin &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-arm64.tar.xz &&     tar -xf node-v20.11.0-linux-arm64.tar.xz &&     cp node-v20.11.0-linux-arm64/bin/node bin/node-arm64 &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-armv7l.tar.xz &&     tar -xf node-v20.11.0-linux-armv7l.tar.xz &&     cp node-v20.11.0-linux-armv7l/bin/node bin/node-armhf &&     rm -rf node-v20.11.0-linux-*
+#8 60.58 Ign:1 http://archive.ubuntu.com/ubuntu noble InRelease
+#8 60.59 Ign:2 http://security.ubuntu.com/ubuntu noble-security InRelease
+#8 80.85 Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#8 82.42 Get:3 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
+#8 82.62 Get:4 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1525 kB]
+#8 83.16 Get:5 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1721 kB]
+#8 85.00 Get:6 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1193 kB]
+#8 90.97 Get:7 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#8 92.47 Get:8 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#8 92.90 Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#8 94.14 Get:9 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+#8 124.4 Get:10 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1838 kB]
+#8 185.1 Ign:11 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages
+#8 245.2 Ign:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+#8 275.3 Get:13 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+#8 275.4 Get:14 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+#8 275.4 Get:15 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+#8 275.5 Get:16 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#8 275.6 Get:17 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#8 338.1 Ign:18 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+#8 368.3 Get:19 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#8 368.3 Get:11 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2146 kB]
+#8 368.4 Get:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1522 kB]
+#8 368.4 Get:18 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#8 368.6 Fetched 32.3 MB in 6min 8s (87.8 kB/s)
+#8 368.6 Reading package lists...
+#8 369.3 Reading package lists...
+#8 369.9 Building dependency tree...
+#8 370.0 Reading state information...
+#8 370.2 The following additional packages will be installed:
+#8 370.2   libcurl3t64-gnutls libcurl4t64 libjq1 liblzma5
+#8 370.2 The following NEW packages will be installed:
+#8 370.2   wget
+#8 370.2 The following packages will be upgraded:
+#8 370.2   curl jq libcurl3t64-gnutls libcurl4t64 libjq1 liblzma5 xz-utils
+#8 370.4 7 upgraded, 1 newly installed, 0 to remove and 98 not upgraded.
+#8 370.4 Need to get 1841 kB of archives.
+#8 370.4 After this operation, 943 kB of additional disk space will be used.
+#8 370.4 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 liblzma5 amd64 5.6.1+really5.4.5-1ubuntu0.3 [127 kB]
+#8 370.4 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 wget amd64 1.21.4-1ubuntu4.5 [334 kB]
+#8 370.5 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 xz-utils amd64 5.6.1+really5.4.5-1ubuntu0.3 [267 kB]
+#8 370.5 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 curl amd64 8.5.0-2ubuntu10.12 [227 kB]
+#8 370.5 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4t64 amd64 8.5.0-2ubuntu10.12 [343 kB]
+#8 370.6 Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 jq amd64 1.7.1-3ubuntu0.24.04.2 [65.7 kB]
+#8 370.6 Get:7 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libjq1 amd64 1.7.1-3ubuntu0.24.04.2 [142 kB]
+#8 370.6 Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl3t64-gnutls amd64 8.5.0-2ubuntu10.12 [335 kB]
+#8 370.9 debconf: delaying package configuration, since apt-utils is not installed
+#8 370.9 Fetched 1841 kB in 0s (4408 kB/s)
+#8 371.0 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18223 files and directories currently installed.)
+#8 371.0 Preparing to unpack .../liblzma5_5.6.1+really5.4.5-1ubuntu0.3_amd64.deb ...
+#8 371.1 Unpacking liblzma5:amd64 (5.6.1+really5.4.5-1ubuntu0.3) over (5.6.1+really5.4.5-1ubuntu0.2) ...
+#8 371.1 Setting up liblzma5:amd64 (5.6.1+really5.4.5-1ubuntu0.3) ...
+#8 371.2 Selecting previously unselected package wget.
+#8 371.2 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18223 files and directories currently installed.)
+#8 371.2 Preparing to unpack .../0-wget_1.21.4-1ubuntu4.5_amd64.deb ...
+#8 371.2 Unpacking wget (1.21.4-1ubuntu4.5) ...
+#8 371.3 Preparing to unpack .../1-xz-utils_5.6.1+really5.4.5-1ubuntu0.3_amd64.deb ...
+#8 371.3 Unpacking xz-utils (5.6.1+really5.4.5-1ubuntu0.3) over (5.6.1+really5.4.5-1ubuntu0.2) ...
+#8 371.4 Preparing to unpack .../2-curl_8.5.0-2ubuntu10.12_amd64.deb ...
+#8 371.4 Unpacking curl (8.5.0-2ubuntu10.12) over (8.5.0-2ubuntu10.6) ...
+#8 371.5 Preparing to unpack .../3-libcurl4t64_8.5.0-2ubuntu10.12_amd64.deb ...
+#8 371.5 Unpacking libcurl4t64:amd64 (8.5.0-2ubuntu10.12) over (8.5.0-2ubuntu10.6) ...
+#8 371.5 Preparing to unpack .../4-jq_1.7.1-3ubuntu0.24.04.2_amd64.deb ...
+#8 371.5 Unpacking jq (1.7.1-3ubuntu0.24.04.2) over (1.7.1-3ubuntu0.24.04.1) ...
+#8 371.6 Preparing to unpack .../5-libjq1_1.7.1-3ubuntu0.24.04.2_amd64.deb ...
+#8 371.6 Unpacking libjq1:amd64 (1.7.1-3ubuntu0.24.04.2) over (1.7.1-3ubuntu0.24.04.1) ...
+#8 371.7 Preparing to unpack .../6-libcurl3t64-gnutls_8.5.0-2ubuntu10.12_amd64.deb ...
+#8 371.7 Unpacking libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.12) over (8.5.0-2ubuntu10.6) ...
+#8 371.8 Setting up wget (1.21.4-1ubuntu4.5) ...
+#8 371.8 Setting up libcurl4t64:amd64 (8.5.0-2ubuntu10.12) ...
+#8 371.8 Setting up libjq1:amd64 (1.7.1-3ubuntu0.24.04.2) ...
+#8 371.8 Setting up libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.12) ...
+#8 371.8 Setting up xz-utils (5.6.1+really5.4.5-1ubuntu0.3) ...
+#8 371.9 Setting up jq (1.7.1-3ubuntu0.24.04.2) ...
+#8 371.9 Setting up curl (8.5.0-2ubuntu10.12) ...
+#8 371.9 Processing triggers for libc-bin (2.39-0ubuntu8.5) ...
+#8 372.1 [38;5;79m2026-08-22 02:19:01 - Installing pre-requisites[0m
+#8 372.1 
+#8 372.1 WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+#8 372.1 
+#8 372.4 Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+#8 372.4 Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+#8 372.5 Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+#8 372.6 Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+#8 374.0 Reading package lists...
+#8 374.8 Building dependency tree...
+#8 374.9 Reading state information...
+#8 374.9 98 packages can be upgraded. Run 'apt list --upgradable' to see them.
+#8 375.0 
+#8 375.0 WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+#8 375.0 
+#8 375.0 Reading package lists...
+#8 375.6 Building dependency tree...
+#8 375.7 Reading state information...
+#8 375.8 curl is already the newest version (8.5.0-2ubuntu10.12).
+#8 375.8 The following additional packages will be installed:
+#8 375.8   adduser dirmngr gnupg-l10n gnupg-utils gpg gpg-agent gpg-wks-client gpgconf
+#8 375.8   gpgsm gpgv keyboxd libksba8 pinentry-curses
+#8 375.8 Suggested packages:
+#8 375.8   cron quota ecryptfs-utils dbus-user-session libpam-systemd pinentry-gnome3
+#8 375.8   tor parcimonie xloadimage gpg-wks-server scdaemon pinentry-doc
+#8 375.9 The following NEW packages will be installed:
+#8 375.9   adduser apt-transport-https dirmngr gnupg gnupg-l10n gnupg-utils gpg
+#8 375.9   gpg-agent gpg-wks-client gpgconf gpgsm keyboxd libksba8 pinentry-curses
+#8 375.9 The following packages will be upgraded:
+#8 375.9   ca-certificates gpgv
+#8 376.0 2 upgraded, 14 newly installed, 0 to remove and 96 not upgraded.
+#8 376.0 Need to get 2694 kB of archives.
+#8 376.0 After this operation, 5944 kB of additional disk space will be used.
+#8 376.0 Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 adduser all 3.137ubuntu1 [101 kB]
+#8 376.0 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpgv amd64 2.4.4-2ubuntu17.4 [158 kB]
+#8 376.0 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 ca-certificates all 20260601~24.04.1 [139 kB]
+#8 376.1 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 apt-transport-https all 2.8.3 [3970 B]
+#8 376.1 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpgconf amd64 2.4.4-2ubuntu17.4 [104 kB]
+#8 376.1 Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 libksba8 amd64 1.6.6-1build1 [122 kB]
+#8 376.1 Get:7 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 dirmngr amd64 2.4.4-2ubuntu17.4 [323 kB]
+#8 376.2 Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg-utils amd64 2.4.4-2ubuntu17.4 [109 kB]
+#8 376.2 Get:9 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg amd64 2.4.4-2ubuntu17.4 [565 kB]
+#8 376.2 Get:10 http://archive.ubuntu.com/ubuntu noble/main amd64 pinentry-curses amd64 1.2.1-3ubuntu5 [35.2 kB]
+#8 376.3 Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg-agent amd64 2.4.4-2ubuntu17.4 [227 kB]
+#8 376.3 Get:12 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpgsm amd64 2.4.4-2ubuntu17.4 [232 kB]
+#8 376.3 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 keyboxd amd64 2.4.4-2ubuntu17.4 [78.3 kB]
+#8 376.4 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg all 2.4.4-2ubuntu17.4 [359 kB]
+#8 376.4 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gnupg-l10n all 2.4.4-2ubuntu17.4 [66.4 kB]
+#8 376.4 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 gpg-wks-client amd64 2.4.4-2ubuntu17.4 [70.8 kB]
+#8 376.6 debconf: delaying package configuration, since apt-utils is not installed
+#8 376.7 Fetched 2694 kB in 1s (5079 kB/s)
+#8 376.7 Selecting previously unselected package adduser.
+#8 376.7 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18234 files and directories currently installed.)
+#8 376.7 Preparing to unpack .../adduser_3.137ubuntu1_all.deb ...
+#8 376.8 Unpacking adduser (3.137ubuntu1) ...
+#8 376.8 Setting up adduser (3.137ubuntu1) ...
+#8 376.9 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18282 files and directories currently installed.)
+#8 376.9 Preparing to unpack .../gpgv_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 376.9 Unpacking gpgv (2.4.4-2ubuntu17.4) over (2.4.4-2ubuntu17.3) ...
+#8 377.0 Setting up gpgv (2.4.4-2ubuntu17.4) ...
+#8 377.0 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18282 files and directories currently installed.)
+#8 377.0 Preparing to unpack .../00-ca-certificates_20260601~24.04.1_all.deb ...
+#8 377.0 Unpacking ca-certificates (20260601~24.04.1) over (20240203) ...
+#8 377.2 Selecting previously unselected package apt-transport-https.
+#8 377.2 Preparing to unpack .../01-apt-transport-https_2.8.3_all.deb ...
+#8 377.2 Unpacking apt-transport-https (2.8.3) ...
+#8 377.3 Selecting previously unselected package gpgconf.
+#8 377.3 Preparing to unpack .../02-gpgconf_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 377.3 Unpacking gpgconf (2.4.4-2ubuntu17.4) ...
+#8 377.3 Selecting previously unselected package libksba8:amd64.
+#8 377.3 Preparing to unpack .../03-libksba8_1.6.6-1build1_amd64.deb ...
+#8 377.3 Unpacking libksba8:amd64 (1.6.6-1build1) ...
+#8 377.5 Selecting previously unselected package dirmngr.
+#8 377.5 Preparing to unpack .../04-dirmngr_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 377.6 Unpacking dirmngr (2.4.4-2ubuntu17.4) ...
+#8 377.7 Selecting previously unselected package gnupg-utils.
+#8 377.7 Preparing to unpack .../05-gnupg-utils_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 377.7 Unpacking gnupg-utils (2.4.4-2ubuntu17.4) ...
+#8 377.8 Selecting previously unselected package gpg.
+#8 377.8 Preparing to unpack .../06-gpg_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 377.8 Unpacking gpg (2.4.4-2ubuntu17.4) ...
+#8 377.8 Selecting previously unselected package pinentry-curses.
+#8 377.8 Preparing to unpack .../07-pinentry-curses_1.2.1-3ubuntu5_amd64.deb ...
+#8 377.8 Unpacking pinentry-curses (1.2.1-3ubuntu5) ...
+#8 377.9 Selecting previously unselected package gpg-agent.
+#8 377.9 Preparing to unpack .../08-gpg-agent_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 377.9 Unpacking gpg-agent (2.4.4-2ubuntu17.4) ...
+#8 378.0 Selecting previously unselected package gpgsm.
+#8 378.0 Preparing to unpack .../09-gpgsm_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 378.0 Unpacking gpgsm (2.4.4-2ubuntu17.4) ...
+#8 378.1 Selecting previously unselected package keyboxd.
+#8 378.1 Preparing to unpack .../10-keyboxd_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 378.1 Unpacking keyboxd (2.4.4-2ubuntu17.4) ...
+#8 378.1 Selecting previously unselected package gnupg.
+#8 378.1 Preparing to unpack .../11-gnupg_2.4.4-2ubuntu17.4_all.deb ...
+#8 378.1 Unpacking gnupg (2.4.4-2ubuntu17.4) ...
+#8 378.2 Selecting previously unselected package gnupg-l10n.
+#8 378.2 Preparing to unpack .../12-gnupg-l10n_2.4.4-2ubuntu17.4_all.deb ...
+#8 378.2 Unpacking gnupg-l10n (2.4.4-2ubuntu17.4) ...
+#8 378.3 Selecting previously unselected package gpg-wks-client.
+#8 378.3 Preparing to unpack .../13-gpg-wks-client_2.4.4-2ubuntu17.4_amd64.deb ...
+#8 378.3 Unpacking gpg-wks-client (2.4.4-2ubuntu17.4) ...
+#8 378.3 Setting up libksba8:amd64 (1.6.6-1build1) ...
+#8 378.3 Setting up pinentry-curses (1.2.1-3ubuntu5) ...
+#8 378.4 Setting up apt-transport-https (2.8.3) ...
+#8 378.4 Setting up ca-certificates (20260601~24.04.1) ...
+#8 378.6 debconf: unable to initialize frontend: Dialog
+#8 378.6 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#8 378.6 debconf: falling back to frontend: Readline
+#8 378.7 debconf: unable to initialize frontend: Readline
+#8 378.7 debconf: (This frontend requires a controlling tty.)
+#8 378.7 debconf: falling back to frontend: Teletype
+#8 395.0 Updating certificates in /etc/ssl/certs...
+#8 403.6 rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+#8 403.7 14 added, 39 removed; done.
+#8 403.7 Setting up gnupg-l10n (2.4.4-2ubuntu17.4) ...
+#8 403.7 Setting up gpgconf (2.4.4-2ubuntu17.4) ...
+#8 403.7 Setting up gpg (2.4.4-2ubuntu17.4) ...
+#8 403.7 Setting up gnupg-utils (2.4.4-2ubuntu17.4) ...
+#8 403.7 Setting up gpg-agent (2.4.4-2ubuntu17.4) ...
+#8 405.0 Setting up gpgsm (2.4.4-2ubuntu17.4) ...
+#8 405.0 Setting up dirmngr (2.4.4-2ubuntu17.4) ...
+#8 405.4 Setting up keyboxd (2.4.4-2ubuntu17.4) ...
+#8 405.8 Setting up gnupg (2.4.4-2ubuntu17.4) ...
+#8 405.8 Setting up gpg-wks-client (2.4.4-2ubuntu17.4) ...
+#8 405.8 Processing triggers for libc-bin (2.39-0ubuntu8.5) ...
+#8 405.8 Processing triggers for ca-certificates (20260601~24.04.1) ...
+#8 405.8 Updating certificates in /etc/ssl/certs...
+#8 411.1 0 added, 0 removed; done.
+#8 411.1 Running hooks in /etc/ca-certificates/update.d...
+#8 411.1 done.
+#8 411.5 
+#8 411.5 WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+#8 411.5 
+#8 411.8 Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+#8 411.8 Get:2 https://deb.nodesource.com/node_20.x nodistro InRelease [12.1 kB]
+#8 411.8 Hit:3 http://security.ubuntu.com/ubuntu noble-security InRelease
+#8 411.9 Hit:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+#8 412.0 Hit:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+#8 412.6 Get:6 https://deb.nodesource.com/node_20.x nodistro/main amd64 Packages [14.7 kB]
+#8 413.7 Fetched 26.8 kB in 2s (12.5 kB/s)
+#8 413.7 Reading package lists...
+#8 414.3 Building dependency tree...
+#8 414.4 Reading state information...
+#8 414.4 96 packages can be upgraded. Run 'apt list --upgradable' to see them.
+#8 414.4 [1;34m2026-08-22 02:19:44 - Repository configured successfully.[0m
+#8 414.4 [38;5;79m2026-08-22 02:19:44 - To install Node.js, run: apt install nodejs -y[0m
+#8 414.5 [38;5;79m2026-08-22 02:19:44 - You can use N|solid Runtime as a node.js alternative[0m
+#8 414.5 [1;32m2026-08-22 02:19:44 - To install N|solid Runtime, run: apt install nsolid -y 
+#8 414.5 [0m
+#8 414.5 Reading package lists...
+#8 415.1 Building dependency tree...
+#8 415.2 Reading state information...
+#8 415.4 The following NEW packages will be installed:
+#8 415.4   nodejs
+#8 415.5 0 upgraded, 1 newly installed, 0 to remove and 96 not upgraded.
+#8 415.5 Need to get 32.2 MB of archives.
+#8 415.5 After this operation, 196 MB of additional disk space will be used.
+#8 415.5 Get:1 https://deb.nodesource.com/node_20.x nodistro/main amd64 nodejs amd64 20.20.2-1nodesource1 [32.2 MB]
+#8 416.3 debconf: delaying package configuration, since apt-utils is not installed
+#8 416.3 Fetched 32.2 MB in 1s (46.4 MB/s)
+#8 416.4 Selecting previously unselected package nodejs.
+#8 416.4 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 18455 files and directories currently installed.)
+#8 416.4 Preparing to unpack .../nodejs_20.20.2-1nodesource1_amd64.deb ...
+#8 416.4 Unpacking nodejs (20.20.2-1nodesource1) ...
+#8 417.4 Setting up nodejs (20.20.2-1nodesource1) ...
+#8 DONE 422.5s
+
+#9 [4/8] COPY app/ /opt/app/
+#9 DONE 0.4s
+
+#10 [5/8] RUN ls -la bin/ 2>/dev/null || true;     if [ ! -f bin/needle-arm64 ] && [ ! -f bin/needle-armhf ]; then       echo "WARNING: no Needle engine in app/bin — building without it." >&2;       echo "         run: sh fetch-needle.sh arm64   (Needle features stay disabled)" >&2;     else       echo "Needle engine present: $(ls -la bin/needle-* | tr -s ' ')";     fi
+#10 0.154 total 191968
+#10 0.154 drwxr-xr-x 1 root root     4096 Aug 22 02:09 .
+#10 0.154 drwxr-xr-x 1 root root     4096 Aug 22 01:59 ..
+#10 0.154 -rwxr-xr-x 1 root root 14815112 Aug 21 21:46 needle-arm64
+#10 0.154 -rwxr-xr-x 1 root root 95961192 Aug 22 02:19 node-arm64
+#10 0.154 -rwxr-xr-x 1 root root 85776100 Aug 22 02:19 node-armhf
+#10 0.175 Needle engine present: -rwxr-xr-x 1 root root 14815112 Aug 21 21:46 bin/needle-arm64
+#10 DONE 0.2s
+
+#11 [6/8] RUN npm install && npm run build && npm prune --omit=dev
+#11 2.501 
+#11 2.501 added 139 packages, and audited 140 packages in 2s
+#11 2.503 
+#11 2.503 33 packages are looking for funding
+#11 2.503   run `npm fund` for details
+#11 2.508 
+#11 2.508 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 2.508 
+#11 2.508 To address all issues, run:
+#11 2.508   npm audit fix
+#11 2.508 
+#11 2.508 Run `npm audit` for details.
+#11 2.510 npm notice
+#11 2.510 npm notice New major version of npm available! 10.8.2 -> 12.0.2
+#11 2.510 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#11 2.510 npm notice To update run: npm install -g npm@12.0.2
+#11 2.510 npm notice
+#11 2.859 
+#11 2.859 > axis-mcp@1.9.0 build
+#11 2.859 > tsc
+#11 2.859 
+#11 9.564 
+#11 9.564 up to date, audited 125 packages in 1s
+#11 9.564 
+#11 9.564 33 packages are looking for funding
+#11 9.564   run `npm fund` for details
+#11 9.577 
+#11 9.577 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 9.577 
+#11 9.577 To address all issues, run:
+#11 9.577   npm audit fix
+#11 9.577 
+#11 9.577 Run `npm audit` for details.
+#11 DONE 10.0s
+
+#12 [7/8] RUN TARGET_ARCH="aarch64" &&     . /opt/axis/acapsdk/environment-setup* &&     echo "Build TARGET_ARCH=[$TARGET_ARCH]" &&     case "$TARGET_ARCH" in       aarch64) rm -f bin/node-armhf bin/needle-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;;       armv7hf) rm -f bin/node-arm64 bin/needle-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;;       *) echo "Unknown TARGET_ARCH=[$TARGET_ARCH]" >&2; exit 1 ;;     esac &&     sed -i "s/"architecture": "[^"]*"/"architecture": "$TARGET_ARCH"/" manifest.json &&     chmod +x axis_mcp 2>/dev/null;     echo "=== active manifest.json ===" && cat manifest.json
+#12 0.200 Build TARGET_ARCH=[aarch64]
+#12 0.402 === active manifest.json ===
+#12 0.411 {
+#12 0.411   "schemaVersion": "1.7.4",
+#12 0.411   "acapPackageConf": {
+#12 0.411     "setup": {
+#12 0.411       "appName": "axis_mcp",
+#12 0.411       "friendlyName": "Axis MCP Server",
+#12 0.411       "vendor": "Pavel Kotyza",
+#12 0.411       "version": "1.9.0",
+#12 0.411       "architecture": "aarch64",
+#12 0.411       "runMode": "respawn"
+#12 0.411     },
+#12 0.411     "configuration": {
+#12 0.411       "settingPage": "index.html",
+#12 0.411       "reverseProxy": [
+#12 0.411         {
+#12 0.411           "apiPath": "mcp",
+#12 0.411           "target": "http://localhost:32554/mcp",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "status.cgi",
+#12 0.411           "target": "http://localhost:32554/status.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "settings.cgi",
+#12 0.411           "target": "http://localhost:32554/settings.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "log.cgi",
+#12 0.411           "target": "http://localhost:32554/log.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle.cgi",
+#12 0.411           "target": "http://localhost:32554/needle.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_ask.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_ask.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_selftest.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_selftest.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_events.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_events.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_overlay.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_overlay.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_speech.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_speech.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "speech",
+#12 0.411           "target": "http://localhost:32554/speech",
+#12 0.411           "access": "admin"
+#12 0.411         },
+#12 0.411         {
+#12 0.411           "apiPath": "needle_engine.cgi",
+#12 0.411           "target": "http://localhost:32554/needle_engine.cgi",
+#12 0.411           "access": "admin"
+#12 0.411         }
+#12 0.411       ]
+#12 0.411     }
+#12 0.411   }
+#12 0.411 }
+#12 DONE 0.5s
+
+#13 [8/8] RUN . /opt/axis/acapsdk/environment-setup* &&     grep architecture manifest.json &&     acap-build . -a dist -a bin -a node_modules -a package.json &&     echo "=== built .eap ===" && ls -la *.eap &&     tar tzf *.eap 2>/dev/null | sed -n '1,40p'
+#13 0.212       "architecture": "aarch64",
+#13 0.525 ===== ACAP application build tool =====
+#13 0.525 
+#13 0.525 ### Validation and file preparation
+#13 0.525 * Generate package.conf from manifest file
+#13 0.693 * Check architecture in manifest file
+#13 0.695 * Validate manifest file to schema
+#13 0.702 
+#13 0.702 ### Build application
+#13 0.702 * Call make
+#13 0.735 
+#13 0.735 ### Create package
+#13 0.735 * Call eap-create.sh to package application
+#13 0.791 
+#13 0.792 Reading local package.conf... ok
+#13 1.683 Info: Created an empty param.conf
+#13 1.683 Saving Package config: 'package.conf'...ok
+#13 1.755 Creating Package: 'Axis_MCP_Server_1_9_0_aarch64.eap'... ok
+#13 12.49 Copying LICENSE file... ok
+#13 12.51 
+#13 12.51 To install and run the package, you can use a browser and surf to the following page,
+#13 12.51 (replace axis_device_ip with the IP number of your Axis video product)
+#13 12.51 
+#13 12.51 http://axis_device_ip/#settings/apps
+#13 12.51 
+#13 12.51 Or simply use the script and type
+#13 12.51 eap-install.sh install
+#13 12.51 
+#13 12.52 === built .eap ===
+#13 12.54 -rw-r--r-- 1 root root 81904049 Aug 22 02:20 Axis_MCP_Server_1_9_0_aarch64.eap
+#13 13.59 axis_mcp
+#13 13.59 package.conf
+#13 13.59 param.conf
+#13 13.59 LICENSE
+#13 13.59 manifest.json
+#13 13.59 dist/
+#13 13.59 dist/bootstrap.js
+#13 13.59 dist/guardrails.js
+#13 13.59 dist/logbuf.js
+#13 13.59 dist/mcpServer.js
+#13 13.59 dist/needle/
+#13 13.59 dist/needle/agent.js
+#13 13.59 dist/needle/analytics.js
+#13 13.59 dist/needle/aoaState.js
+#13 13.59 dist/needle/assets.js
+#13 13.59 dist/needle/camoverlay.js
+#13 13.59 dist/needle/counting.js
+#13 13.59 dist/needle/engine.js
+#13 13.59 dist/needle/eventWatch.js
+#13 13.59 dist/needle/events.js
+#13 13.59 dist/needle/hardware.js
+#13 13.59 dist/needle/index.js
+#13 13.59 dist/needle/paths.js
+#13 13.59 dist/needle/presets.js
+#13 13.59 dist/needle/profiles.js
+#13 13.59 dist/needle/queries.js
+#13 13.59 dist/needle/reply.js
+#13 13.59 dist/needle/selftest.js
+#13 13.59 dist/needle/speechAssets.js
+#13 13.59 dist/needle/toolBridge.js
+#13 13.59 dist/settings.js
+#13 13.59 dist/tools/
+#13 13.59 dist/tools/aoa.js
+#13 13.59 dist/tools/apps.js
+#13 13.59 dist/tools/audio.js
+#13 13.59 dist/tools/camoverlay.js
+#13 13.59 dist/tools/camstreamer.js
+#13 13.59 dist/tools/camswitcher.js
+#13 13.59 dist/tools/controlCgiAcapFactory.js
+#13 13.59 dist/tools/dataHub.js
+#13 DONE 13.6s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 8.3s done
+#14 exporting manifest sha256:215792535b0c994bc3bc8563ba2081f8c68bdc77278ae846ad406b1689073a62 done
+#14 exporting config sha256:0f8ae6ab0d6de03e8945b19ffebdf1f926f8c43065e5faedd603da514b1c2a9b done
+#14 exporting attestation manifest sha256:d84914ae37d2100b904d17c981db34e48b955783c6f1799ecc1bea4c76a349ca done
+#14 exporting manifest list sha256:d77d73029626a74bfa895cb1fd5589a976f65aee39d1cbb0b8a419d03b260c02 done
+#14 naming to docker.io/library/axis_mcp:arm64 done
+#14 unpacking to docker.io/library/axis_mcp:arm64
+#14 unpacking to docker.io/library/axis_mcp:arm64 2.6s done
+#14 DONE 11.0s

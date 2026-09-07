@@ -1,0 +1,8 @@
+{
+  "package_name": "axis_mcp",
+  "package_menu_name": "EdgeMCP for Axis",
+  "package_version": "1.5.0",
+  "vendor": "Pavel Kotyza",
+  "required_camscripter_version": "1.5.3",
+  "ui_link": "/local/camscripter/package/axis_mcp/index.html"
+}

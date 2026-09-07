@@ -1,0 +1,62 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.59kB 0.0s done
+#1 WARN: FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 9)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 ...
+
+#3 [auth] axisecp/acap-native-sdk:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 DONE 7.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 resolve docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 346.42kB 0.6s done
+#6 DONE 0.6s
+
+#7 [3/8] RUN apt-get update && apt-get install -y curl wget xz-utils jq &&     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - &&     apt-get install -y nodejs &&     mkdir -p bin &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-arm64.tar.xz &&     tar -xf node-v20.11.0-linux-arm64.tar.xz &&     cp node-v20.11.0-linux-arm64/bin/node bin/node-arm64 &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-armv7l.tar.xz &&     tar -xf node-v20.11.0-linux-armv7l.tar.xz &&     cp node-v20.11.0-linux-armv7l/bin/node bin/node-armhf &&     rm -rf node-v20.11.0-linux-*
+#7 CACHED
+
+#8 [6/8] RUN npm install && npm run build && npm prune --omit=dev
+#8 CACHED
+
+#9 [2/8] WORKDIR /opt/app
+#9 CACHED
+
+#10 [4/8] COPY app/ /opt/app/
+#10 CACHED
+
+#11 [5/8] RUN ls -la bin/ 2>/dev/null || true;     if [ ! -f bin/needle-arm64 ] && [ ! -f bin/needle-armhf ]; then       echo "WARNING: no Needle engine in app/bin — building without it." >&2;       echo "         run: sh fetch-needle.sh arm64   (Needle features stay disabled)" >&2;     else       echo "Needle engine present: $(ls -la bin/needle-* | tr -s ' ')";     fi
+#11 CACHED
+
+#12 [7/8] RUN TARGET_ARCH="aarch64" &&     . /opt/axis/acapsdk/environment-setup* &&     echo "Build TARGET_ARCH=[$TARGET_ARCH]" &&     case "$TARGET_ARCH" in       aarch64) rm -f bin/node-armhf bin/needle-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;;       armv7hf) rm -f bin/node-arm64 bin/needle-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;;       *) echo "Unknown TARGET_ARCH=[$TARGET_ARCH]" >&2; exit 1 ;;     esac &&     sed -i "s/"architecture": "[^"]*"/"architecture": "$TARGET_ARCH"/" manifest.json &&     chmod +x axis_mcp 2>/dev/null;     echo "=== active manifest.json ===" && cat manifest.json
+#12 CACHED
+
+#13 [8/8] RUN . /opt/axis/acapsdk/environment-setup* &&     grep architecture manifest.json &&     acap-build . -a dist -a bin -a node_modules -a package.json &&     echo "=== built .eap ===" && ls -la *.eap &&     tar tzf *.eap 2>/dev/null | sed -n '1,40p'
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:45eeb8fb96bdf2bcf1c73680b5d907b5062e1b07ed28e562a63f26d7741cbcfe done
+#14 exporting config sha256:b40f253395a5ba67c446017d29bf45d8d315871ff59420d3178951ac66922dd0 done
+#14 exporting attestation manifest sha256:c91d5a51f908e67d10b34ed7cbe1f40faac551ca7094bd17014617370a38f9d9
+#14 exporting attestation manifest sha256:c91d5a51f908e67d10b34ed7cbe1f40faac551ca7094bd17014617370a38f9d9 done
+#14 exporting manifest list sha256:d1e81f56a1a5f127d59fbe7145eee7fea82412416f45ada20c961dbcb7cd523b done
+#14 naming to docker.io/library/axis_mcp:arm64 done
+#14 unpacking to docker.io/library/axis_mcp:arm64 done
+#14 DONE 0.0s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 9)

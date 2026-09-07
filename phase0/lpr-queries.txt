@@ -1,0 +1,53 @@
+# Pavel's ALPR query set — one query per line, # for comments.
+# Run with: sh dev-loop.sh queries          (add a file path to use a different list)
+# Each line goes to Needle on the camera with the 'query' profile; the answer is
+# a parsed JSON object, not a search result.
+
+# --- License Plate Search -----------------------------------------------------
+Run a License Plate for ABC123 across my cameras in last 24 hours
+Look up ABC123 in downtown over last 30 days with confidence >= 0.75; return high-confidence hits only
+Break down ABC123 activity in downtown over last 30 days; return time of day and days of week
+Run a license plate check for ABC123 across my cameras in last 24 hours
+
+# --- Vehicle Description Search ----------------------------------------------
+Find a gray Nissan Altima in downtown during last 14 days with partial plate 9k* and out of state CA
+Find red pickup trucks within 2-mile radius of incident address during last 72 hours
+Find vehicle matches for white Honda Civic with front-end damage in Austin TX during 2026-02-19 18:00 to 23:59
+Find white Ford F150 with aftermarket rims in downtown during last 7 days with no plates
+
+# --- Potential Vehicle Routes -------------------------------------------------
+Track first and last scans of plate ABC123 in downtown during 2026-02-18 20:00 to 2026-02-19 02:00
+Plot overnight-only movement for ABC123 in downtown during last 10 days with 00:00-05:00
+Lay out the route for ABC123 in downtown during last 48 hours; return map and ordered route events
+Map repeated passes of plate ABC123 near 400 Main Street during last 14 days
+Compare route overlap between ABC123 and XYZ789 in downtown during last 7 days
+
+# --- Image Evidence View ------------------------------------------------------
+Find all scans for plate ABC123 in downtown during last 30 days
+Pull reads for plate ABC123 in downtown during last 7 days
+Pull scans for ABC123 in downtown for 15 minutes before and after 2026-02-19 22:15
+Show images for ABC123 and XYZ789 in downtown during 2026-02-19 20:00 to 23:59
+
+# --- Multi Area Search --------------------------------------------------------
+Search vehicles that traveled from Austin to Dallas to Austin during last 7 days
+Find vehicles that travelled from Austin to Dallas and back during last 30 days where max travel was 6 hours
+Find vehicles that traveled sequentially from Area A to Area B to Area C during last 14 days
+Find repeat roundtrips between Austin and Dallas during last 14 days with a minimum of two round trips
+
+# --- Convoy Analysis ----------------------------------------------------------
+Find vehicles that were following ABC123 in downtown during last 14 days
+Check for potential follow back behavior around victim plate ABC123 during 22:00-03:00 last 14 days
+Identify vehicles following ABC123 in downtown during last 7 days seen 3 minutes from lead car
+Plot journeys for ABC123 and top 3 associates in downtown during last 7 days
+
+# --- Outlier Vehicle Identification ------------------------------------------
+Identify plates seen for first time near the crime scene during 2026-02-19 20:00 to 2026-02-20 02:00
+Identify vehicles seen within an hour before vehicle thefts occurred at the shopping mall
+Show me vehicles that had a consistent pattern over 30 days that changed 3 days before the robbery around 400 Main Street
+
+# --- Place-Based Search -------------------------------------------------------
+Find vehicles visiting multiple bank locations in Austin TX during last 7 days
+Find vehicles visiting multiple gas stations in Austin TX during 00:00-05:00 last 7 days
+Find vehicles visiting multiple hotels near downtown during last 14 days
+Find vehicles visiting 3 or more parks in Austin TX during last 10 days
+Find vehicles visiting 3 or more retail locations in Austin TX during last 3 days

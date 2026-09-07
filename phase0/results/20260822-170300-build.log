@@ -1,0 +1,250 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.18kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 ...
+
+#3 [auth] axisecp/acap-native-sdk:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 DONE 1.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 608B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68
+#5 resolve docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04@sha256:91ee138d4dfe257bada6aa422915b2243a4db3feb7e068a80b792099b600cc68 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 105.14kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/8] WORKDIR /opt/app
+#7 CACHED
+
+#8 [3/8] RUN apt-get update && apt-get install -y curl wget xz-utils jq &&     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - &&     apt-get install -y nodejs &&     mkdir -p bin &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-arm64.tar.xz &&     tar -xf node-v20.11.0-linux-arm64.tar.xz &&     cp node-v20.11.0-linux-arm64/bin/node bin/node-arm64 &&     wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-armv7l.tar.xz &&     tar -xf node-v20.11.0-linux-armv7l.tar.xz &&     cp node-v20.11.0-linux-armv7l/bin/node bin/node-armhf &&     rm -rf node-v20.11.0-linux-*
+#8 CACHED
+
+#9 [4/8] COPY app/ /opt/app/
+#9 DONE 0.0s
+
+#10 [5/8] RUN ls -la bin/ 2>/dev/null || true;     if [ ! -f bin/needle-arm64 ] && [ ! -f bin/needle-armhf ]; then       echo "WARNING: no Needle engine in app/bin — building without it." >&2;       echo "         run: sh fetch-needle.sh arm64   (Needle features stay disabled)" >&2;     else       echo "Needle engine present: $(ls -la bin/needle-* | tr -s ' ')";     fi
+#10 0.132 total 177500
+#10 0.132 drwxr-xr-x 1 root root     4096 Aug 22 04:41 .
+#10 0.132 drwxr-xr-x 1 root root     4096 Aug 22 15:03 ..
+#10 0.132 -rwxr-xr-x 1 root root 95961192 Aug 22 02:19 node-arm64
+#10 0.132 -rwxr-xr-x 1 root root 85776100 Aug 22 02:19 node-armhf
+#10 0.134 WARNING: no Needle engine in app/bin — building without it.
+#10 0.134          run: sh fetch-needle.sh arm64   (Needle features stay disabled)
+#10 DONE 0.1s
+
+#11 [6/8] RUN npm install && npm run build && npm prune --omit=dev
+#11 2.299 
+#11 2.299 added 139 packages, and audited 140 packages in 2s
+#11 2.299 
+#11 2.299 33 packages are looking for funding
+#11 2.299   run `npm fund` for details
+#11 2.307 
+#11 2.307 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 2.307 
+#11 2.307 To address all issues, run:
+#11 2.307   npm audit fix
+#11 2.307 
+#11 2.307 Run `npm audit` for details.
+#11 2.308 npm notice
+#11 2.308 npm notice New major version of npm available! 10.8.2 -> 12.0.2
+#11 2.308 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#11 2.308 npm notice To update run: npm install -g npm@12.0.2
+#11 2.308 npm notice
+#11 2.688 
+#11 2.688 > needle-mcp@1.16.0 build
+#11 2.688 > tsc
+#11 2.688 
+#11 9.159 
+#11 9.159 up to date, audited 125 packages in 788ms
+#11 9.159 
+#11 9.159 33 packages are looking for funding
+#11 9.159   run `npm fund` for details
+#11 9.166 
+#11 9.166 5 vulnerabilities (1 low, 2 moderate, 2 high)
+#11 9.166 
+#11 9.166 To address all issues, run:
+#11 9.166   npm audit fix
+#11 9.166 
+#11 9.166 Run `npm audit` for details.
+#11 DONE 9.3s
+
+#12 [7/8] RUN TARGET_ARCH="aarch64" &&     . /opt/axis/acapsdk/environment-setup* &&     echo "Build TARGET_ARCH=[$TARGET_ARCH]" &&     case "$TARGET_ARCH" in       aarch64) rm -f bin/node-armhf bin/needle-armhf; ${STRIP} bin/node-arm64 2>/dev/null || true ;;       armv7hf) rm -f bin/node-arm64 bin/needle-arm64; ${STRIP} bin/node-armhf 2>/dev/null || true ;;       *) echo "Unknown TARGET_ARCH=[$TARGET_ARCH]" >&2; exit 1 ;;     esac &&     sed -i "s/"architecture": "[^"]*"/"architecture": "$TARGET_ARCH"/" manifest.json &&     chmod +x needle_mcp 2>/dev/null;     echo "=== active manifest.json ===" && cat manifest.json
+#12 0.131 Build TARGET_ARCH=[aarch64]
+#12 0.292 === active manifest.json ===
+#12 0.300 {
+#12 0.300   "schemaVersion": "1.7.4",
+#12 0.300   "acapPackageConf": {
+#12 0.300     "setup": {
+#12 0.300       "appName": "needle_mcp",
+#12 0.300       "friendlyName": "Needle Agentic LLM MCP",
+#12 0.300       "vendor": "Pavel Kotyza",
+#12 0.300       "version": "1.16.0",
+#12 0.300       "architecture": "aarch64",
+#12 0.300       "runMode": "respawn"
+#12 0.300     },
+#12 0.300     "configuration": {
+#12 0.300       "settingPage": "index.html",
+#12 0.300       "reverseProxy": [
+#12 0.300         {
+#12 0.300           "apiPath": "mcp",
+#12 0.300           "target": "http://localhost:32554/mcp",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "status.cgi",
+#12 0.300           "target": "http://localhost:32554/status.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "settings.cgi",
+#12 0.300           "target": "http://localhost:32554/settings.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "log.cgi",
+#12 0.300           "target": "http://localhost:32554/log.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle.cgi",
+#12 0.300           "target": "http://localhost:32554/needle.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_ask.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_ask.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_selftest.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_selftest.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_events.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_events.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_overlay.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_overlay.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_speech.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_speech.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "speech",
+#12 0.300           "target": "http://localhost:32554/speech",
+#12 0.300           "access": "admin"
+#12 0.300         },
+#12 0.300         {
+#12 0.300           "apiPath": "needle_engine.cgi",
+#12 0.300           "target": "http://localhost:32554/needle_engine.cgi",
+#12 0.300           "access": "admin"
+#12 0.300         }
+#12 0.300       ]
+#12 0.300     }
+#12 0.300   }
+#12 0.300 }
+#12 DONE 0.5s
+
+#13 [8/8] RUN . /opt/axis/acapsdk/environment-setup* &&     grep architecture manifest.json &&     acap-build . -a dist -a bin -a node_modules -a package.json &&     echo "=== built .eap ===" && ls -la *.eap &&     tar tzf *.eap 2>/dev/null | sed -n '1,40p'
+#13 0.150       "architecture": "aarch64",
+#13 0.322 ===== ACAP application build tool =====
+#13 0.322 
+#13 0.322 ### Validation and file preparation
+#13 0.322 * Generate package.conf from manifest file
+#13 0.447 * Check architecture in manifest file
+#13 0.448 * Validate manifest file to schema
+#13 0.454 
+#13 0.454 ### Build application
+#13 0.454 * Call make
+#13 0.485 
+#13 0.485 ### Create package
+#13 0.485 * Call eap-create.sh to package application
+#13 0.530 
+#13 0.531 Reading local package.conf... ok
+#13 1.438 Info: Created an empty param.conf
+#13 1.438 Saving Package config: 'package.conf'...ok
+#13 1.513 Creating Package: 'Needle_Agentic_LLM_MCP_1_16_0_aarch64.eap'... ok
+#13 8.197 Copying LICENSE file... ok
+#13 8.211 
+#13 8.211 To install and run the package, you can use a browser and surf to the following page,
+#13 8.211 (replace axis_device_ip with the IP number of your Axis video product)
+#13 8.211 
+#13 8.211 http://axis_device_ip/#settings/apps
+#13 8.211 
+#13 8.211 Or simply use the script and type
+#13 8.211 eap-install.sh install
+#13 8.211 
+#13 8.229 === built .eap ===
+#13 8.245 -rw-r--r-- 1 root root 34691252 Aug 22 15:03 Needle_Agentic_LLM_MCP_1_16_0_aarch64.eap
+#13 8.766 needle_mcp
+#13 8.766 package.conf
+#13 8.766 param.conf
+#13 8.766 LICENSE
+#13 8.766 manifest.json
+#13 8.766 dist/
+#13 8.766 dist/bootstrap.js
+#13 8.766 dist/guardrails.js
+#13 8.766 dist/logbuf.js
+#13 8.766 dist/mcpServer.js
+#13 8.766 dist/needle/
+#13 8.766 dist/needle/agent.js
+#13 8.766 dist/needle/analytics.js
+#13 8.766 dist/needle/aoaState.js
+#13 8.766 dist/needle/assets.js
+#13 8.766 dist/needle/camoverlay.js
+#13 8.766 dist/needle/counting.js
+#13 8.766 dist/needle/engine.js
+#13 8.766 dist/needle/eventWatch.js
+#13 8.766 dist/needle/events.js
+#13 8.766 dist/needle/hardware.js
+#13 8.766 dist/needle/index.js
+#13 8.766 dist/needle/paths.js
+#13 8.766 dist/needle/presets.js
+#13 8.766 dist/needle/profiles.js
+#13 8.766 dist/needle/queries.js
+#13 8.766 dist/needle/reply.js
+#13 8.766 dist/needle/selftest.js
+#13 8.766 dist/needle/speechAssets.js
+#13 8.766 dist/needle/toolBridge.js
+#13 8.766 dist/settings.js
+#13 8.766 dist/tools/
+#13 8.766 dist/tools/aoa.js
+#13 8.766 dist/tools/apps.js
+#13 8.766 dist/tools/audio.js
+#13 8.766 dist/tools/camoverlay.js
+#13 8.766 dist/tools/camstreamer.js
+#13 8.766 dist/tools/camswitcher.js
+#13 8.766 dist/tools/controlCgiAcapFactory.js
+#13 8.766 dist/tools/dataHub.js
+#13 DONE 8.8s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.6s done
+#14 exporting manifest sha256:f4d4e53f90dd5ea6bf6f32c232e7fcfbb37e4a82badcfc4e19109e0ed0603262
+#14 exporting manifest sha256:f4d4e53f90dd5ea6bf6f32c232e7fcfbb37e4a82badcfc4e19109e0ed0603262 done
+#14 exporting config sha256:d90791e3428b04f2b72ee01cc5a406cc378b66e5d09b932981549a78f4c16dd9 done
+#14 exporting attestation manifest sha256:4ed456427f7819b6e9377c604ce9480a285cb0bd996ff1292f1120ac840bd667 done
+#14 exporting manifest list sha256:21dea79045f44b916ad14a7ac31d9b8a5585cb4d49b9fb9472c9998927822c9b done
+#14 naming to docker.io/library/needle_mcp:arm64 done
+#14 unpacking to docker.io/library/needle_mcp:arm64
+#14 unpacking to docker.io/library/needle_mcp:arm64 0.5s done
+#14 DONE 2.1s

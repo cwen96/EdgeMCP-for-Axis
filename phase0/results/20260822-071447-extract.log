@@ -1,0 +1,4 @@
+computed expected name: Needle_MCP_1_14_0_aarch64.eap
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+container: 2adc65d412e0b8810cdbc575e951aab7a3465a8dabb8ac63c6e94d5a76018253
+strategy 1 (computed name): OK

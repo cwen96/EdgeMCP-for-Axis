@@ -1,0 +1,4 @@
+computed expected name: Needle_Agentic_LLM_MCP_1_16_0_aarch64.eap
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+container: 22c9f7920141f5421585a829475b1647e09ee94b290f6aa865f3517dcc90c690
+strategy 1 (computed name): OK

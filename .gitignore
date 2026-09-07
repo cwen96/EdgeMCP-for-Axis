@@ -1,0 +1,33 @@
+# deps & build output
+node_modules/
+app/node_modules/
+app/dist/
+app/localdata/
+build-arm64/
+build-armhf/
+camscripter-build/
+
+# ACAP packages: ignore stray builds, but keep tagged releases
+*.eap
+!releases/*.eap
+
+# CamScripter packages: ignore stray builds, but keep tagged releases
+*_camscripter_*.zip
+!releases/*_camscripter_*.zip
+
+# os junk
+.DS_Store
+
+# Fetched at build time by fetch-*.sh, never in git (see the Dockerfile note):
+#   html/vendor -> whisper speech model (74 MB) + kokoro neural voice (112 MB)
+#   bin/        -> the Needle engine and the bundled ARM node runtimes
+app/html/vendor/
+app/bin/
+
+# dev-loop / release scratch
+.devloop-stash/
+.release-stash/
+
+# stray build leftovers
+*.eap copy
+Needle

@@ -1,0 +1,37 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.59kB 0.0s done
+#1 WARN: FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 9)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04
+#2 ERROR: failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": dial tcp: lookup auth.docker.io: no such host
+
+#3 [auth] axisecp/acap-native-sdk:pull token for registry-1.docker.io
+#3 DONE 0.0s
+------
+ > [internal] load metadata for docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04:
+------
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 9)
+Dockerfile:9
+--------------------
+   7 |     ARG VERSION=12.6.0
+   8 |     ARG OS_VERSION=ubuntu24.04
+   9 | >>> FROM --platform=linux/amd64 axisecp/acap-native-sdk:${VERSION}-${ARCH}-${OS_VERSION} AS builder
+  10 |     
+  11 |     ARG ARCH
+--------------------
+ERROR: failed to build: failed to solve: failed to fetch oauth token: Post "https://auth.docker.io/token": dial tcp: lookup auth.docker.io: no such host
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  670.4MB
+Step 1/13 : ARG ARCH=aarch64
+Step 2/13 : ARG VERSION=12.6.0
+Step 3/13 : ARG OS_VERSION=ubuntu24.04
+Step 4/13 : FROM --platform=linux/amd64 axisecp/acap-native-sdk:${VERSION}-${ARCH}-${OS_VERSION} AS builder
+failed to resolve reference "docker.io/axisecp/acap-native-sdk:12.6.0-aarch64-ubuntu24.04": failed to do request: Head "https://registry-1.docker.io/v2/axisecp/acap-native-sdk/manifests/12.6.0-aarch64-ubuntu24.04": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp: lookup registry-1.docker.io: no such host

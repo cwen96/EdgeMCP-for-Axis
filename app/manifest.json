@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "2.2.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "needle_mcp",
+      "friendlyName": "EdgeMCP for Axis",
+      "vendor": "Pavel Kotyza",
+      "vendorId": "19f191bb41",
+      "version": "1.17.0",
+      "architecture": "aarch64",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "reverseProxy": [
+        {
+          "apiPath": "mcp",
+          "target": "http://localhost:32554/mcp",
+          "access": "admin"
+        },
+        {
+          "apiPath": "status.cgi",
+          "target": "http://localhost:32554/status.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "settings.cgi",
+          "target": "http://localhost:32554/settings.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "log.cgi",
+          "target": "http://localhost:32554/log.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle.cgi",
+          "target": "http://localhost:32554/needle.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_ask.cgi",
+          "target": "http://localhost:32554/needle_ask.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_selftest.cgi",
+          "target": "http://localhost:32554/needle_selftest.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_events.cgi",
+          "target": "http://localhost:32554/needle_events.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_overlay.cgi",
+          "target": "http://localhost:32554/needle_overlay.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_speech.cgi",
+          "target": "http://localhost:32554/needle_speech.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_voice.cgi",
+          "target": "http://localhost:32554/needle_voice.cgi",
+          "access": "admin"
+        },
+        {
+          "apiPath": "speech",
+          "target": "http://localhost:32554/speech",
+          "access": "admin"
+        },
+        {
+          "apiPath": "needle_engine.cgi",
+          "target": "http://localhost:32554/needle_engine.cgi",
+          "access": "admin"
+        }
+      ]
+    }
+  }
+}

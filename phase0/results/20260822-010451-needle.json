@@ -1,0 +1,1 @@
+{"enabled":true,"binary":"/usr/local/packages/axis_mcp/bin/needle-arm64","engines":[{"profile":"control","tools":9,"port":8181,"ready":false},{"profile":"event","tools":5,"port":8182,"ready":false}],"watcher":{"enabled":false,"topicFilters":["ObjectAnalytics","VMD"],"intervalMs":3000,"minConfidence":0,"dryRun":true,"context":"","running":false},"decisions":[]}

@@ -1,0 +1,1 @@
+{"app":"axis-mcp","version":"1.8.0","configured":true,"endpoints":{"reverseProxy":"/local/axis_mcp/mcp","direct":":8000/mcp"},"vapix":{"ok":false,"error":"VAPIX request timed out"}}

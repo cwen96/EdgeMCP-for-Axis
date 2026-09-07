@@ -1,0 +1,4 @@
+computed expected name: Axis_MCP_Server_1_6_0_aarch64.eap
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+container: 7df3c5715b3e00002bb992ec0c29613b9aefe63b4e431f0029132b0ec432aab8
+strategy 1 (computed name): OK

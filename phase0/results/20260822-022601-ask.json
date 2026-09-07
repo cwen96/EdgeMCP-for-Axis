@@ -1,0 +1,1 @@
+{"ok":true,"reply":"Counting crossings (dry run)","continued":false,"echoed":{},"input":"how many buses crossed","steps":[{"tool":"count_crossed","arguments":{"object":"bus"},"confidence":0.0227,"reasoning":null,"executed":false,"skipped":"dry_run"}],"noAction":false,"ms":8328,"decodeTps":19.2,"peakRamMb":23.9}

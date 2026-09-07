@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__axis-q1656__get_device_info",
+      "Read(//Users/pavel/**)",
+      "Bash(python3 *)",
+      "Bash(ping -c 3 -t 3 192.168.1.156)",
+      "Bash(nc -zv -G 3 192.168.1.156 8000)",
+      "Bash(nc -zv -G 3 192.168.1.156 80)",
+      "Bash(nc -zv -G 3 192.168.1.156 443)",
+      "mcp__axis-q1656__zipstream_get_status",
+      "mcp__axis-q1656__viewarea_list",
+      "mcp__axis-q1656__autofocus",
+      "mcp__axis-q1656__get_system_status",
+      "mcp__axis-q1656__take_snapshot",
+      "mcp__axis-q1656__list_apps",
+      "mcp__axis-q1656__get_analytics_status",
+      "mcp__axis-q1656__reboot_camera",
+      "mcp__axis-q1656__camoverlay_list_services",
+      "mcp__axis-q1656__get_audio_config",
+      "mcp__axis-q1656__audio_get_settings",
+      "mcp__axis-m1137__viewarea_list",
+      "mcp__axis-m1137__get_params",
+      "mcp__axis-q1656__get_params",
+      "mcp__axis-m1137__get_firmware_properties",
+      "mcp__axis-q1656__get_firmware_properties",
+      "mcp__axis-q1656__get_systemready",
+      "mcp__axis-m1137__take_snapshot",
+      "mcp__axis-m1137__get_rtsp_url",
+      "mcp__axis-q1656__get_rtsp_url",
+      "mcp__axis-m1137__camoverlay_set_service_enabled",
+      "mcp__axis-q1656__camoverlay_set_service_enabled"
+    ]
+  }
+}

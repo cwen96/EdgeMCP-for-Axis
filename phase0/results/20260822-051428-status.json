@@ -1,0 +1,1 @@
+{"app":"needle-mcp","version":"1.10.0","configured":true,"endpoints":{"reverseProxy":"/local/needle_mcp/mcp","direct":null},"vapix":{"ok":false,"error":"VAPIX request timed out"}}
