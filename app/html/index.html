@@ -272,6 +272,7 @@
     const PKG = 'edgemcp';
     const isDirectPort = location.port === '32554' || location.port === '8000';
     let API_PREFIX;
+    let toastTimer = null;
     if (isDirectPort) {
       API_PREFIX = '';
     } else if (location.pathname.indexOf('/local/camscripter/package/') !== -1) {
