@@ -368,8 +368,10 @@ function syncDirectServer(): void {
 
 function main(): void {
   const primary = buildPrimaryApp();
-  const primaryServer = primary.listen(PRIMARY_PORT, '0.0.0.0', () => {
-    pushLog('info', `primary HTTP server listening on ${PRIMARY_PORT}`);
+  // Loopback only: this listener has no auth of its own and relies on the
+  // camera's reverse proxy (admin digest) in front of it.
+  const primaryServer = primary.listen(PRIMARY_PORT, '127.0.0.1', () => {
+    pushLog('info', `primary HTTP server listening on 127.0.0.1:${PRIMARY_PORT}`);
     pushLog('info', 'MCP endpoint (via reverse proxy): /local/edgemcp/mcp');
   });
 
