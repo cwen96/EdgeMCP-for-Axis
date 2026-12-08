@@ -136,4 +136,48 @@ export function registerAppTools(server: McpServer): void {
         return jsonResult({ status: res.status, response: res.text().trim() });
       }),
   );
+
+  server.registerTool(
+    'acap_http_get',
+    {
+      title: 'GET an ACAP endpoint',
+      description:
+        "Send a GET request to an installed ACAP's own HTTP endpoint (/local/<package>/<path>), e.g. " +
+        'package "aidant_actions", path "webservices.cgi", query "get_config". Returns the response text ' +
+        '(or an image for image responses). Some apps change state on GET (e.g. a clear_logfile request), ' +
+        'so only send requests you mean.',
+      inputSchema: {
+        package: z.string().describe('The ACAP package name (as returned by list_apps).'),
+        path: z.string().describe('Path under /local/<package>/, e.g. "webservices.cgi".'),
+        query: z.string().optional().describe('Raw query string without the "?", e.g. "get_config" or "a=1&b=2".'),
+        max_chars: z.number().int().min(100).max(500000).optional().describe('Truncate text responses to this many characters. Default 50000.'),
+      },
+    },
+    async (args): Promise<ToolResult> =>
+      guard(async () => {
+        // Keep the request inside /local/<package>/ — no traversal, no other CGIs.
+        if (!/^[A-Za-z0-9_]+$/.test(args.package)) return errorResult('Invalid package name.');
+        if (!/^[A-Za-z0-9_.\-/]+$/.test(args.path) || args.path.split('/').includes('..') || args.path.startsWith('/')) {
+          return errorResult('Invalid path: use a relative path such as "webservices.cgi".');
+        }
+        if (args.query !== undefined && !/^[A-Za-z0-9_.\-=&%,:+]*$/.test(args.query)) {
+          return errorResult('Invalid query: URL-encode anything outside letters, digits and _.-=&%,:+');
+        }
+        const fullPath = `/local/${args.package}/${args.path}` + (args.query ? `?${args.query}` : '');
+        const res = await vapix({ method: 'GET', path: fullPath });
+        const contentType = String(res.headers['content-type'] ?? '');
+        if (res.status >= 200 && res.status < 300 && contentType.startsWith('image/')) {
+          return { content: [{ type: 'image', data: res.body.toString('base64'), mimeType: contentType.split(';')[0] }] };
+        }
+        const maxChars = args.max_chars ?? 50000;
+        const text = res.text();
+        return jsonResult({
+          status: res.status,
+          contentType,
+          length: text.length,
+          truncated: text.length > maxChars,
+          body: text.length > maxChars ? text.slice(0, maxChars) : text,
+        });
+      }),
+  );
 }

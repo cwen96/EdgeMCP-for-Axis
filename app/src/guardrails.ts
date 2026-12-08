@@ -82,6 +82,8 @@ const OPERATE_TOOLS = new Set<string>([
   'find_my_device', 'stop_find_my_device',
   'eventschedule_create', 'eventschedule_update', 'eventschedule_remove',
   'netpairing_set_nice_name',
+  // GET on another ACAP's endpoint: some apps change state on GET
+  'acap_http_get',
 ]);
 
 const FULL_TOOLS = new Set<string>([

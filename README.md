@@ -89,7 +89,7 @@ rolled back when the device is upgraded.
 
 Both arrive at the same `/mcp` endpoint; nothing needs configuring per client.
 
-## Tools (269 across 34 modules)
+## Tools (271 across 34 modules)
 
 | Tool | VAPIX |
 |---|---|
@@ -103,11 +103,13 @@ Both arrive at the same `/mcp` endpoint; nothing needs configuring per client.
 | `autofocus` | cascade: opticscontrol.cgi performAutofocus → startFocusSearch → opticssetup.cgi → ptz.cgi?autofocus=on (caches the working method) |
 | `set_zoom_focus` | opticscontrol.cgi setMagnification / autofocus cascade |
 | `list_event_declarations` | SOAP GetEventInstances |
+| `events_get_by_topic` | SOAP pull-point subscription held open for N seconds, filtered by topic text — works for any app's events, including third-party ACAPs |
 | `get_analytics_status` | applications/list.cgi (filtered) |
 | `aoa_get_scenarios` | /local/objectanalytics/control.cgi getConfiguration |
 | `aoa_get_object_counts` | /local/objectanalytics/control.cgi getOccupancy / getAccumulatedCounts |
 | `aoa_get_triggered_alerts` | SOAP pull-point subscription (CreatePullPointSubscription / PullMessages) filtered to ObjectAnalytics topics |
 | `list_apps` / `control_app` | applications/list.cgi, control.cgi |
+| `acap_http_get` | GET /local/<package>/<path> — an installed ACAP's own HTTP API (Operate: some apps change state on GET) |
 | `get_params` / `set_param` | param.cgi (writes allowlisted) |
 | `get_api_list` / `get_capabilities` | apidiscovery.cgi, param.cgi Properties.API/PTZ |
 | `get_firmware_properties` | firmwaremanagement.cgi getProperties |
@@ -312,7 +314,7 @@ See [SECURITY.md](SECURITY.md) for the full model. In short:
 Three things follow from the access level, and they are visible from the client side:
 
 - **`tools/list` is filtered.** The server does not advertise what it would refuse. At *Operate*
-  that is 232 of 269 tools; at *Read-only*, 154. This is why `reboot_camera` simply is not in the
+  that is 234 of 271 tools; at *Read-only*, 155. This is why `reboot_camera` simply is not in the
   list on a default install — the tool exists, the camera declines to offer it.
   - Side effect worth knowing: a client holding a list from before you lowered the level gets
     `-32602 Tool not found` rather than the guardrail's "disabled by the camera operator"
@@ -320,7 +322,7 @@ Three things follow from the access level, and they are visible from the client 
 - **Every tool carries annotations** — `readOnlyHint`, `destructiveHint`, `idempotentHint`,
   `openWorldHint` — derived from the same classification the guardrails enforce, so a tool cannot
   advertise itself as read-only while being treated as a write. Clients use these to decide when
-  to ask you before calling. 154 are read-only; 19 are destructive.
+  to ask you before calling. 155 are read-only; 19 are destructive.
 - **Rate limits are per caller**, keyed by listener and credential — an agent looping on the
   direct LAN port cannot exhaust the budget for your own client on the authenticated proxy.
 
@@ -332,15 +334,15 @@ includes everything below it.
 
 | Level | Tools | What's included |
 |---|---|---|
-| **Read-only** | 154 | Pure inspection — nothing changes on the camera. Device info & health, snapshots, view areas, param reads, PTZ position/status/limits, event topics, analytics reads (AOA, people counter, queue, demographics, LPV), audio/imaging/zipstream status, stream URLs & profile lists, recordings list, audit/system/access logs, MQTT/pairing/storage status, CamStreamer/CamSwitcher/CamOverlay listings |
-| **Operate** (default) | +78 | Day-to-day control. PTZ moves & presets, guard/recorded tours, autotracking, orientation aid, focus/zoom, image tuning (day-night, stabilizer, rotation, rate control, dewarp), view-area geometry, native & CamOverlay overlays, audio operation & media clips, relay outputs, start/stop recordings, stream & profile control, zipstream tuning, event schedules, `find_my_device`, CamStreamer/CamSwitcher control |
+| **Read-only** | 155 | Pure inspection — nothing changes on the camera. Device info & health, snapshots, view areas, param reads, PTZ position/status/limits, event topics, analytics reads (AOA, people counter, queue, demographics, LPV), audio/imaging/zipstream status, stream URLs & profile lists, recordings list, audit/system/access logs, MQTT/pairing/storage status, CamStreamer/CamSwitcher/CamOverlay listings |
+| **Operate** (default) | +79 | Day-to-day control. PTZ moves & presets, guard/recorded tours, autotracking, orientation aid, focus/zoom, image tuning (day-night, stabilizer, rotation, rate control, dewarp), view-area geometry, native & CamOverlay overlays, audio operation & media clips, relay outputs, start/stop recordings, stream & profile control, zipstream tuning, event schedules, `find_my_device`, CamStreamer/CamSwitcher control |
 | **Full** | +37 | Persistent configuration & maintenance. `reboot_camera`, `factory_default` (both also need `confirm: true`), `set_param`, `control_app`, config import (`dcparam_import`), device/capture mode, feature flags, regional/NTP/mDNS/geolocation settings, MQTT client & wiring, signed video, analytics MQTT publishers & data transforms, network/camera pairing, recording groups & remote storage topology, persistent-log administration |
 
 Full list of Full-level tools (37):
 `analyticsmqtt_add_publisher`, `analyticsmqtt_remove_publisher`, `camerapairing_add`, `camerapairing_remove`, `camerapairing_update`, `capturemode_set_mode`, `control_app`, `datatransform_create`, `datatransform_remove`, `datatransform_update`, `dcparam_import`, `devicemode_set_mode`, `factory_default`, `featureflag_set`, `geolocation_set_position`, `log_clear_persistent`, `log_set_persistent_enabled`, `mdnssd_set_configuration`, `mqtt_activate_client`, `mqtt_configure_client`, `mqtt_configure_event_publication`, `mqtt_configure_subscription`, `mqtt_deactivate_client`, `netpairing_add`, `netpairing_remove`, `netpairing_set_capability_enabled`, `ntp_set_client_configuration`, `reboot_camera`, `recordinggroup_create`, `recordinggroup_delete`, `regionalsettings_set`, `remotestorage_add`, `remotestorage_remove`, `remotestorage_set_failover`, `remotestorage_update`, `set_param`, `signedvideo_set`.
 
 > These counts and this list come from the code, not from editing this file: `npm test` prints
-> `269 tools across 34 modules (readonly 154, operate 78, full 37)` on every run. They were wrong
+> `271 tools across 34 modules (readonly 155, operate 79, full 37)` on every run. They were wrong
 > here for a while — the table said 138/+76/+38 and listed `audio_set_global_settings` as Full,
 > which it is not.
 
@@ -352,7 +354,7 @@ Full list of Full-level tools (37):
 cd app && npm test        # tsc && node --test
 ```
 
-44 tests, no framework. They exist because the tool table is 269 entries wide and every one of them
+44 tests, no framework. They exist because the tool table is 271 entries wide and every one of them
 is classified by `guardrails.ts`, so the failure modes are silent rather than loud — a tool nobody
 classified is not a compile error, it just fails closed and gets refused at the default access level
 with no clue why. That is exactly how `ptzws_continuous_move` was broken.

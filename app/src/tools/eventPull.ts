@@ -12,20 +12,21 @@ import { vapix } from '../vapix';
 
 const EVENTS_NS = 'http://www.onvif.org/ver10/events/wsdl';
 
-function createPullPointBody(): string {
+function createPullPointBody(terminationSeconds = 30): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope">
   <soap:Body>
     <CreatePullPointSubscription xmlns="${EVENTS_NS}">
-      <InitialTerminationTime>PT30S</InitialTerminationTime>
+      <InitialTerminationTime>PT${terminationSeconds}S</InitialTerminationTime>
     </CreatePullPointSubscription>
   </soap:Body>
 </soap:Envelope>`;
 }
 
-function pullMessagesBody(timeoutSeconds: number, messageLimit: number): string {
+function pullMessagesBody(timeoutSeconds: number, messageLimit: number, soapHeader = ''): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope">
+  <soap:Header>${soapHeader}</soap:Header>
   <soap:Body>
     <PullMessages xmlns="${EVENTS_NS}">
       <Timeout>PT${timeoutSeconds}S</Timeout>
@@ -35,33 +36,54 @@ function pullMessagesBody(timeoutSeconds: number, messageLimit: number): string 
 </soap:Envelope>`;
 }
 
-const UNSUBSCRIBE_BODY = `<?xml version="1.0" encoding="UTF-8"?>
+function unsubscribeBody(soapHeader = ''): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope">
+  <soap:Header>${soapHeader}</soap:Header>
   <soap:Body>
     <Unsubscribe xmlns="http://docs.oasis-open.org/wsn/b-2"/>
   </soap:Body>
 </soap:Envelope>`;
+}
 
 function extractTagText(xml: string, tag: string): string | undefined {
   const m = xml.match(new RegExp(`<(?:[\\w-]+:)?${tag}[^>]*>([\\s\\S]*?)<\\/(?:[\\w-]+:)?${tag}>`));
   return m ? m[1].trim() : undefined;
 }
 
-/** The subscription reference address is host-relative on Axis cameras; fall back to /vapix/services if it can't be parsed. */
-function extractSubscriptionPath(xml: string): string {
+interface SubscriptionRef {
+  path: string;
+  /** ReferenceParameters (e.g. Axis's SubscriptionId), echoed as SOAP header blocks per WS-Addressing. */
+  soapHeader: string;
+}
+
+/**
+ * AXIS OS 12 answers with /onvif/services, which only accepts ONVIF users, and
+ * identifies the subscription only by a SubscriptionId reference parameter.
+ * /vapix/services serves the same subscription to VAPIX users, so pull there.
+ */
+function extractSubscriptionRef(xml: string): SubscriptionRef {
+  const soapHeader = extractTagText(xml, 'ReferenceParameters') ?? '';
   const address = extractTagText(xml, 'Address');
-  if (!address) return '/vapix/services';
-  try {
-    const u = new URL(address);
-    return u.pathname + u.search;
-  } catch {
-    return '/vapix/services';
+  let path = '/vapix/services';
+  if (address) {
+    try {
+      const u = new URL(address);
+      if (u.pathname !== '/onvif/services') path = u.pathname + u.search;
+    } catch {
+      // keep /vapix/services
+    }
   }
+  return { path, soapHeader };
 }
 
 export interface NotificationBlock {
   topic: string;
   items: Record<string, string>;
+  /** Message UtcTime, when the camera sends one. */
+  time?: string;
+  /** "Initialized" for a stateful topic's current value on subscribe, "Changed" for a live change. */
+  operation?: string;
 }
 
 function parseNotifications(xml: string): NotificationBlock[] {
@@ -77,7 +99,12 @@ function parseNotifications(xml: string): NotificationBlock[] {
       const value = attrs.match(/Value="([^"]*)"/)?.[1];
       if (name !== undefined) items[name] = value ?? '';
     }
-    return { topic, items };
+    const out: NotificationBlock = { topic, items };
+    const time = block.match(/UtcTime="([^"]*)"/)?.[1];
+    const operation = block.match(/PropertyOperation="([^"]*)"/)?.[1];
+    if (time) out.time = time;
+    if (operation) out.operation = operation;
+    return out;
   });
 }
 
@@ -107,22 +134,22 @@ export async function pullCurrentEvents(
   if (subRes.status < 200 || subRes.status >= 300) {
     throw new EventPullError('subscribe', subRes.status, subRes.text());
   }
-  const pullPath = extractSubscriptionPath(subRes.text());
+  const sub = extractSubscriptionRef(subRes.text());
 
   const pullRes = await vapix({
     method: 'POST',
-    path: pullPath,
+    path: sub.path,
     headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
-    body: pullMessagesBody(timeoutSeconds, messageLimit),
+    body: pullMessagesBody(timeoutSeconds, messageLimit, sub.soapHeader),
   });
 
   // Best-effort teardown — a failed Unsubscribe shouldn't affect the result
   // (the subscription simply expires after its InitialTerminationTime).
   vapix({
     method: 'POST',
-    path: pullPath,
+    path: sub.path,
     headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
-    body: UNSUBSCRIBE_BODY,
+    body: unsubscribeBody(sub.soapHeader),
   }).catch(() => {});
 
   if (pullRes.status < 200 || pullRes.status >= 300) {
@@ -130,4 +157,51 @@ export async function pullCurrentEvents(
   }
 
   return parseNotifications(pullRes.text());
+}
+
+/**
+ * Keep one subscription open for `listenSeconds` and pull repeatedly.
+ * A single PullMessages returns as soon as anything is queued (usually the
+ * stateful topics' initial values), so one pull would miss later changes.
+ */
+export async function listenForEvents(opts: {
+  listenSeconds: number;
+  messageLimit?: number;
+}): Promise<NotificationBlock[]> {
+  const { listenSeconds, messageLimit = 1024 } = opts;
+  const soapHeaders = { 'Content-Type': 'application/soap+xml; charset=utf-8' };
+
+  const subRes = await vapix({
+    method: 'POST',
+    path: '/vapix/services',
+    headers: soapHeaders,
+    body: createPullPointBody(listenSeconds + 30),
+  });
+  if (subRes.status < 200 || subRes.status >= 300) {
+    throw new EventPullError('subscribe', subRes.status, subRes.text());
+  }
+  const sub = extractSubscriptionRef(subRes.text());
+
+  const seen: NotificationBlock[] = [];
+  const deadline = Date.now() + listenSeconds * 1000;
+  try {
+    while (seen.length < messageLimit) {
+      const remaining = Math.ceil((deadline - Date.now()) / 1000);
+      if (remaining <= 0) break;
+      const pullRes = await vapix({
+        method: 'POST',
+        path: sub.path,
+        headers: soapHeaders,
+        body: pullMessagesBody(remaining, messageLimit - seen.length, sub.soapHeader),
+        timeoutMs: (remaining + 10) * 1000,
+      });
+      if (pullRes.status < 200 || pullRes.status >= 300) {
+        throw new EventPullError('pull', pullRes.status, pullRes.text());
+      }
+      seen.push(...parseNotifications(pullRes.text()));
+    }
+  } finally {
+    vapix({ method: 'POST', path: sub.path, headers: soapHeaders, body: unsubscribeBody(sub.soapHeader) }).catch(() => {});
+  }
+  return seen;
 }
